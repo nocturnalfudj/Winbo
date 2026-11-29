@@ -23,6 +23,13 @@ function EnvironmentData(_environment_id,_name,_tile,_foreground_sprite,_backgro
 	background_front_layers = _background_front_layers;
 	
 	texture_group = "";
+
+	// Camera bottom Y at which each canvas bottom meets the view bottom;
+	// undefined anchors the canvases to world Y 0.
+	parallax_anchor_bottom_y = undefined;
+	// Height of an interior scene that spans the whole room, floor to ceiling.
+	// 0 leaves the layers on the anchor and parallax they were authored with.
+	parallax_room_fit_canvas_height = 0;
 	
 	#region VFX Scheme
 		vfx_scheme = new VFXScheme();

@@ -2,19 +2,11 @@ function director_environment_data_setup(){
 	var _environment;
 	var _environment_name,_environment_tile,_environment_foreground;
 	
-	var _subtle_parallax_y;
-	_subtle_parallax_y = function(_parallax_x) {
-		return clamp(_parallax_x * 0.12, 0.04, 0.12);
-	};
-	
 	var _gameplay_bg_parallax_y;
 	_gameplay_bg_parallax_y = function(_parallax_x) {
 		return clamp(0.4 + (_parallax_x * 0.4), 0.60, 0.80);
 	};
 	
-	var _new_bg_offset_y;
-	_new_bg_offset_y = -120;
-
 	// Gameplay levels climb far more than one 4320px canvas, so their layers
 	// are composed at the authored start: canvas bottoms meet the view bottom
 	// there and each layer trails the camera by its parallax factor. The
@@ -186,6 +178,7 @@ function director_environment_data_setup(){
 	#region Bonus Room
 		_environment = Environment.bonus_room_environment;
 		_environment_name = "Bonus Room";
+		var _bonus_canvas_height = sprite_get_height(spr_bg_bonus_layer_1_front_bridge_ceiling);
 		_environment_tile = noone;
 		_environment_foreground = noone;
 		environment[_environment] = new EnvironmentData(
@@ -194,15 +187,19 @@ function director_environment_data_setup(){
 			_environment_tile,
 			_environment_foreground,
 			[
-				{mode: "normal", sprite: spr_bg_bonus_layer_3_wall_paintings_stained_glass, parallax_x: 0.82, parallax_y: _subtle_parallax_y(0.82), offset_y: _new_bg_offset_y, repeat_x: true, clamp_top: true, clamp_bottom: true},
-				{mode: "normal", sprite: spr_bg_bonus_layer_2_pillars_arches, parallax_x: 0.68, parallax_y: _subtle_parallax_y(0.68), offset_y: _new_bg_offset_y, repeat_x: true, clamp_top: true, clamp_bottom: false},
+				// The canvases are one interior: ceiling at the top, bridge at the
+				// bottom. director_environment_room_fit sets each layer's vertical
+				// parallax for the room being entered.
+				{mode: "normal", sprite: spr_bg_bonus_layer_3_wall_paintings_stained_glass, parallax_x: 0.82, parallax_y: 0, offset_y: 0, repeat_x: true, clamp_top: true, clamp_bottom: true},
+				{mode: "normal", sprite: spr_bg_bonus_layer_2_pillars_arches, parallax_x: 0.68, parallax_y: 0, offset_y: 0, repeat_x: true, clamp_top: true, clamp_bottom: true},
 					{
 						mode: "anchored_animated_overlay",
 						base_sprite: spr_bg_bonus_chandelier_base,
 						animated_sprite: spr_bg_bonus_chandelier_candles_anim,
 						parallax_x: 0.55,
-						parallax_y: _subtle_parallax_y(0.45),
-						offset_y: _new_bg_offset_y,
+						parallax_y: 0,
+						// Hangs from the top of the ceiling canvas, whose parallax it shares.
+						offset_y: sprite_get_height(spr_bg_bonus_chandelier_base) - _bonus_canvas_height,
 						fps: 15,
 						loop_width: 7680,
 						anchor_x: [960, 3840, 6720],
@@ -210,13 +207,14 @@ function director_environment_data_setup(){
 						clamp_top: false,
 						clamp_bottom: false
 					},
-				{mode: "normal", sprite: spr_bg_bonus_layer_1_front_bridge_ceiling, parallax_x: 0.55, parallax_y: _subtle_parallax_y(0.55), offset_y: _new_bg_offset_y, repeat_x: true, clamp_top: true, clamp_bottom: false}
+				{mode: "normal", sprite: spr_bg_bonus_layer_1_front_bridge_ceiling, parallax_x: 0.55, parallax_y: 0, offset_y: 0, repeat_x: true, clamp_top: true, clamp_bottom: true}
 			],
 			[]
 		);
 		with(environment[_environment]){
 			texture_group = "bonus";
 			parallax_anchor_bottom_y = undefined;
+			parallax_room_fit_canvas_height = _bonus_canvas_height;
 		}
 		_apply_default_vfx(environment[_environment]);
 	#endregion

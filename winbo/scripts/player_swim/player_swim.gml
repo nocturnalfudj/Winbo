@@ -172,7 +172,13 @@ function player_swim_move(){
 	var _dash_previous = input_previous[UserControl.dash];
 	if(swim_dash_recovery > 0){
 		swim_dash_recovery = max(0, swim_dash_recovery - global.delta_time_factor_scaled);
-		// Consume fresh edges during recovery. A late press from the burst stays queued.
+		// A press during recovery waits for it to end, like a late press during
+		// the burst, so a tap timed to the end of a dash is never dropped.
+		if(swim_dash_input_pressed || (_dash_current && !_dash_previous)){
+			swim_dash_chain_pending = true;
+			swim_dash_chain_direction = swim_dash_input_pressed ? swim_dash_input_direction
+				: ((input_move_magnitude > 0.15) ? input_move_direction : swim_dash_direction);
+		}
 		input_current[UserControl.dash] = false;
 	}
 	else if(swim_dash_input_pressed || swim_dash_chain_pending){

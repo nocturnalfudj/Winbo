@@ -24,9 +24,6 @@
   "For3D":false,
   "frames":[
     {"$GMSpriteFrame":"v1","%Name":"0f7249a9c3e0444e8a78ba1a8ead9bad","name":"0f7249a9c3e0444e8a78ba1a8ead9bad","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"v1","%Name":"ebc47a5a7878415a8011a35ef656996f","name":"ebc47a5a7878415a8011a35ef656996f","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"v1","%Name":"7b4af5fb63e74e5e9d6ba72eab2f4a15","name":"7b4af5fb63e74e5e9d6ba72eab2f4a15","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"v1","%Name":"eca9d080dfbe4a5395ac2b8574f38997","name":"eca9d080dfbe4a5395ac2b8574f38997","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
   ],
   "gridX":0,
   "gridY":0,
@@ -63,7 +60,7 @@
     },
     "eventStubScript":null,
     "eventToFunction":{},
-    "length": 4.0,
+    "length": 1.0,
     "lockOrigin":false,
     "moments":{
       "$KeyframeStore<MomentsEventKeyframe>":"",
@@ -87,15 +84,6 @@
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
                 "0":{"$SpriteFrameKeyframe":"","Id":{"name":"0f7249a9c3e0444e8a78ba1a8ead9bad","path":"sprites/spr_apocalypse_survivor_projectile/spr_apocalypse_survivor_projectile.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
               },"Disabled":false,"id": "4536d9d8-7b8a-4e8a-8cd4-b76c7ce08562","IsCreationKey":false,"Key":0.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
-            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"ebc47a5a7878415a8011a35ef656996f","path":"sprites/spr_apocalypse_survivor_projectile/spr_apocalypse_survivor_projectile.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id": "bf0676aa-d529-4bf8-9846-64baa8c39c25","IsCreationKey":false,"Key":1.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
-            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"7b4af5fb63e74e5e9d6ba72eab2f4a15","path":"sprites/spr_apocalypse_survivor_projectile/spr_apocalypse_survivor_projectile.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id": "ec2313b8-ef8b-4383-b3c9-be9a36026aeb","IsCreationKey":false,"Key":2.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
-            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"eca9d080dfbe4a5395ac2b8574f38997","path":"sprites/spr_apocalypse_survivor_projectile/spr_apocalypse_survivor_projectile.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id": "712d7df1-d4e8-4fe9-b67e-b67b08ac06a5","IsCreationKey":false,"Key":3.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
           ],"resourceType":"KeyframeStore<SpriteFrameKeyframe>","resourceVersion":"2.0",},"modifiers":[],"name":"frames","resourceType":"GMSpriteFramesTrack","resourceVersion":"2.0","spriteId":null,"trackColour":0,"tracks":[],"traits":0,},
     ],
     "visibleRange":null,

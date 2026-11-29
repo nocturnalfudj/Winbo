@@ -86,3 +86,25 @@ function director_draw_parallax_layer(_sprite, _camera_x, _camera_y, _camera_wid
 		_tile_x += _sprite_width;
 	}
 }
+
+/// @function director_environment_room_fit
+/// @description Spreads an interior scene across the current room the way the
+///   gameplay levels spend their canvases over the climb: every layer shows its
+///   floor art at the room bottom, the front layer reaches its ceiling art as
+///   the camera reaches the room top, and each layer behind moves
+///   proportionally less. A room too short to scroll the whole canvas keeps
+///   the floor in place and never reaches the ceiling.
+/// @param {Struct} _environment_data Environment whose layers share one canvas height.
+function director_environment_room_fit(_environment_data) {
+	var _view_height = BACKGROUND_PLAY_VIEW_HEIGHT_MAX;
+	var _canvas_spare = _environment_data.parallax_room_fit_canvas_height - _view_height;
+	var _camera_travel = max(1, room_height - _view_height);
+	var _front_speed = clamp(_canvas_spare / _camera_travel, 0, 1);
+
+	_environment_data.parallax_anchor_bottom_y = room_height;
+	var _layers = array_concat(_environment_data.background_back_layers, _environment_data.background_front_layers);
+	for (var _i = 0; _i < array_length(_layers); _i++) {
+		var _layer = _layers[_i];
+		_layer.parallax_y = 1 - (_front_speed * (1.5 - _layer.parallax_x));
+	}
+}

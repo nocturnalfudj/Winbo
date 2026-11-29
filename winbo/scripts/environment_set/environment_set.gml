@@ -39,6 +39,11 @@ function environment_set(_environment){
 		}
 	#endregion
 	
+	// Runs in the destination room, so the fit reads that room's height.
+	if(_environment_data.parallax_room_fit_canvas_height > 0){
+		director_environment_room_fit(_environment_data);
+	}
+
 	//Update Current Environment
 	o_director.environment_current = _environment;
 }
