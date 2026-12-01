@@ -197,7 +197,6 @@ if(o_master.debug_navigation_grid_enable){
 							}
 							
 							director_draw_parallax_layer_anchored_animated(
-								_layer.base_sprite,
 								_layer.animated_sprite,
 								_overlay_frame,
 								_camera_x,

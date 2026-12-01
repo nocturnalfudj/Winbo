@@ -2247,7 +2247,6 @@
     {"id":{"name":"spr_bayhorn_dance","path":"sprites/spr_bayhorn_dance/spr_bayhorn_dance.yy",},},
     {"id":{"name":"spr_bayhorn_idle","path":"sprites/spr_bayhorn_idle/spr_bayhorn_idle.yy",},},
     {"id":{"name":"spr_bayhorn_wave","path":"sprites/spr_bayhorn_wave/spr_bayhorn_wave.yy",},},
-    {"id":{"name":"spr_bg_bonus_chandelier_base","path":"sprites/spr_bg_bonus_chandelier_base/spr_bg_bonus_chandelier_base.yy",},},
     {"id":{"name":"spr_bg_bonus_chandelier_candles_anim","path":"sprites/spr_bg_bonus_chandelier_candles_anim/spr_bg_bonus_chandelier_candles_anim.yy",},},
     {"id":{"name":"spr_bg_bonus_layer_1_front_bridge_ceiling","path":"sprites/spr_bg_bonus_layer_1_front_bridge_ceiling/spr_bg_bonus_layer_1_front_bridge_ceiling.yy",},},
     {"id":{"name":"spr_bg_bonus_layer_2_pillars_arches","path":"sprites/spr_bg_bonus_layer_2_pillars_arches/spr_bg_bonus_layer_2_pillars_arches.yy",},},

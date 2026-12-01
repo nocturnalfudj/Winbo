@@ -1,7 +1,6 @@
 /// @function director_draw_parallax_layer_anchored_animated
-/// @description Draw anchored overlay sprites (animated underlay + static overlay) across repeating parallax loops.
-/// @param {Asset.GMSprite} _base_sprite Foreground static sprite (drawn on top).
-/// @param {Asset.GMSprite} _animated_sprite Animated sprite (drawn first).
+/// @description Draw an animated sprite at fixed anchors across repeating parallax loops.
+/// @param {Asset.GMSprite} _animated_sprite Animated sprite drawn at each anchor.
 /// @param {Real} _frame Animation frame to draw from _animated_sprite.
 /// @param {Real} _camera_x Camera X position.
 /// @param {Real} _camera_y Camera Y position.
@@ -17,7 +16,6 @@
 /// @param {Bool} [_clamp_bottom=true] Prevent the sprite bottom moving above the camera bottom.
 /// @param {Real|Undefined} [_anchor_bottom_y=undefined] Camera bottom Y at which the canvas bottom meets the view bottom.
 function director_draw_parallax_layer_anchored_animated(
-	_base_sprite,
 	_animated_sprite,
 	_frame,
 	_camera_x,
@@ -43,8 +41,8 @@ function director_draw_parallax_layer_anchored_animated(
 		return;
 	}
 	
-	var _sprite_width = max(sprite_get_width(_base_sprite), sprite_get_width(_animated_sprite));
-	var _sprite_height = max(sprite_get_height(_base_sprite), sprite_get_height(_animated_sprite));
+	var _sprite_width = sprite_get_width(_animated_sprite);
+	var _sprite_height = sprite_get_height(_animated_sprite);
 	
 	var _base_x = _camera_x * _parallax_x;
 	var _base_y = director_parallax_layer_base_y(
@@ -72,7 +70,6 @@ function director_draw_parallax_layer_anchored_animated(
 			}
 			
 			draw_sprite(_animated_sprite, _frame, _draw_x, _base_y);
-			draw_sprite(_base_sprite, 0, _draw_x, _base_y);
 		}
 	}
 }

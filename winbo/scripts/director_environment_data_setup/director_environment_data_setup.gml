@@ -193,16 +193,17 @@ function director_environment_data_setup(){
 				{mode: "normal", sprite: spr_bg_bonus_layer_3_wall_paintings_stained_glass, parallax_x: 0.82, parallax_y: 0, offset_y: 0, repeat_x: true, clamp_top: true, clamp_bottom: true},
 				{mode: "normal", sprite: spr_bg_bonus_layer_2_pillars_arches, parallax_x: 0.68, parallax_y: 0, offset_y: 0, repeat_x: true, clamp_top: true, clamp_bottom: true},
 					{
+						// Candle flames for the chandeliers painted into the pillars
+						// layer, sharing its parallax and canvas top.
 						mode: "anchored_animated_overlay",
-						base_sprite: spr_bg_bonus_chandelier_base,
 						animated_sprite: spr_bg_bonus_chandelier_candles_anim,
-						parallax_x: 0.55,
+						parallax_x: 0.68,
 						parallax_y: 0,
-						// Hangs from the top of the ceiling canvas, whose parallax it shares.
-						offset_y: sprite_get_height(spr_bg_bonus_chandelier_base) - _bonus_canvas_height,
+						offset_y: sprite_get_height(spr_bg_bonus_chandelier_candles_anim) - _bonus_canvas_height,
 						fps: 15,
 						loop_width: 7680,
-						anchor_x: [960, 3840, 6720],
+						// Chain centres in the pillars canvas; the last wraps across its seam.
+						anchor_x: [2397, 5278, 7678],
 						anchor_sprite_x: 298,
 						clamp_top: false,
 						clamp_bottom: false

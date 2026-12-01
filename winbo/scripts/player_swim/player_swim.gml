@@ -14,8 +14,10 @@ function player_swim_setup(){
 	swim_dash_input_pressed = false;
 	swim_dash_input_direction = 0;
 	swim_bubble_countdown = 0;
-	// Delay both the burst's input window and the next launch by three gameplay frames.
+	// Presses in the first three frames of a burst are ignored, and the next
+	// launch waits five gameplay frames after the burst ends.
 	swim_dash_chain_delay = 3;
+	swim_dash_recovery_max = 5;
 	swim_dash_recovery = 0;
 	swim_dash_chain_pending = false;
 	swim_dash_chain_direction = 0;
@@ -59,7 +61,7 @@ function player_swim_contact_update(){
 		image_system_setup(spr_player_swim, 15, true, true, 5, IMAGE_LOOP_FULL);
 		image_set_frame(image, 0);
 		if(state == PlayerState.dash){
-			swim_dash_recovery = swim_dash_chain_delay;
+			swim_dash_recovery = swim_dash_recovery_max;
 			swim_dash_direction = input_move_direction;
 			swim_dash_face_horizontal = face_horizontal;
 			swim_dash_visual = true;
@@ -196,7 +198,7 @@ function player_swim_move(){
 	input_previous[UserControl.dash] = _dash_previous;
 	move_grounded = _grounded;
 	if(state == PlayerState.dash){
-		swim_dash_recovery = swim_dash_chain_delay;
+		swim_dash_recovery = swim_dash_recovery_max;
 		// No burst movement has run yet. The previous swim step may still
 		// report floor contact, which mustn't turn this new dash into a bump.
 		collision.Set(0, 0);
