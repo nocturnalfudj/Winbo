@@ -3,6 +3,10 @@
 /// @param {string|asset.GMRoom} _current_room Current room or level identifier
 /// @returns {asset.GMRoom} Next room asset
 function level_select_get_next_room(_current_room) {
+	if (_current_room == r_game_level_presence && o_director.next_level != noone && o_director.next_level != r_game_level_presence) {
+		return o_director.next_level;
+	}
+
 	var _next_level = level_select_get_next_level(_current_room);
 	
 	if (!is_undefined(_next_level)) {
@@ -21,6 +25,23 @@ function level_select_build_transition(_current_room) {
 	var _current_data = level_select_get_data(_current_room);
 	if (is_undefined(_current_data)) {
 		return undefined;
+	}
+
+	if (_current_room == r_game_level_presence) {
+		var _planned_room = (o_director.next_level != noone && o_director.next_level != r_game_level_presence)
+			? o_director.next_level
+			: r_game_level_1;
+		var _planned_level = level_select_get_data(_planned_room);
+
+		level_select_complete(_current_room);
+		o_director.next_level = _planned_room;
+
+		return {
+			current_data : _current_data,
+			next_level : _planned_level,
+			target_room : _planned_room,
+			route_via_presence : false,
+		};
 	}
 	
 	var _next_level = level_select_get_next_level(_current_room);

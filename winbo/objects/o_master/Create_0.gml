@@ -205,7 +205,7 @@ randomise();
 #endregion
 
 #region Internet Connection
-	global.network_connected = os_is_network_connected(true);
+	global.network_connected = os_is_network_connected(network_connect_passive);
 	alarm[MasterAlarm.network_connection_check] = 10 * SECOND;
 #endregion
 

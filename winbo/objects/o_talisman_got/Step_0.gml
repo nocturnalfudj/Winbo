@@ -14,9 +14,11 @@ switch(phase){
 		if(_loaded && (fade_time >= TALISMAN_GOT_FADE_TIME)){
 			// The video opens on white, so it picks up straight from the fade.
 			video_open(TALISMAN_GOT_VIDEO_PATH);
-			video_enable_loop(false);
+			video_enable_loop(true);
 			video_set_volume(0);
 			video_opened = true;
+			video_started = false;
+			video_seek_pending = false;
 			phase = TalismanGotPhase.play;
 		}
 	break;
@@ -24,13 +26,34 @@ switch(phase){
 	case TalismanGotPhase.play:
 	case TalismanGotPhase.exit_to_door:
 	case TalismanGotPhase.exit_in_place:
-		if(video_get_status() != video_status_playing) break;
-		play_time += _delta_time;
+		var _video_status = video_get_status();
+		if(_video_status == video_status_playing){
+			video_started = true;
 
-		// Loop the background just before it ends so the decoder never stops.
-		if(video_get_position() >= video_get_duration() - (2000 / TALISMAN_GOT_FPS)){
-			video_seek_to(TALISMAN_GOT_VIDEO_LOOP_MS);
+			// Loop back to the sparkle loop point once per pass; guard against
+			// zero/unready durations and repeated async seeks on consecutive frames.
+			var _video_duration = video_get_duration();
+			var _video_position = video_get_position();
+			var _loop_trigger_ms = _video_duration - video_loop_margin_ms;
+			if(_video_duration > (TALISMAN_GOT_VIDEO_LOOP_MS + video_loop_margin_ms)){
+				if(video_seek_pending){
+					if((_video_position >= 0) && (_video_position < (_loop_trigger_ms - 100))){
+						video_seek_pending = false;
+					}
+				}
+				else if(_video_position >= _loop_trigger_ms){
+					video_seek_to(TALISMAN_GOT_VIDEO_LOOP_MS);
+					video_seek_pending = true;
+				}
+			}
 		}
+		else if(_video_status == video_status_closed){
+			// Never softlock if the platform decoder closes or fails to open.
+			video_started = true;
+		}
+
+		if(!video_started) break;
+		play_time += _delta_time;
 
 		if(phase == TalismanGotPhase.play){
 			// Continue is offered once the talisman has settled into its loop.

@@ -56,6 +56,10 @@ rich_text_system_create();
 	shadow_y = 0;
 	shadow_c = c_black;
 	shadow_alpha = 1;
+
+	// Optional single-character inline keycap substitutions (disabled when empty)
+	rich_inline_down_arrow_char = "";
+	rich_inline_up_arrow_char = "";
 	
 	//Reveal
 	reveal_enable = false;

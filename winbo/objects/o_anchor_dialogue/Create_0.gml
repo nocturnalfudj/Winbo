@@ -36,7 +36,8 @@ ui_group_set(UIGroup.dialogue,id);
 		complete
 	}
 
-	presence_dialogue_pages = presence_dialogue_pages_create(presence_dialogue_stage_get());
+	presence_dialogue_stage = presence_dialogue_stage_get();
+	presence_dialogue_pages = presence_dialogue_pages_create(presence_dialogue_stage);
 	presence_dialogue_page_index = 0;
 	presence_dialogue_phase = PresenceDialoguePhase.demon_type;
 	presence_dialogue_reveal_count = 0;
@@ -111,6 +112,8 @@ ui_group_set(UIGroup.dialogue,id);
 		reveal_enable = false;
 		shadow_enable = false;
 		rich_text_force_character_draw = true;
+		rich_inline_down_arrow_char = "@";
+		rich_inline_up_arrow_char = "^";
 	}
 
 	presence_dialogue_text_set_character_alpha = function(_character, _alpha) {

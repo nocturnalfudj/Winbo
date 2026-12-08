@@ -47,19 +47,18 @@
 	fish_active_margin = 960;
 #endregion
 
-/// The editor uses a foreground asset layer for placement. In play, submit its
-/// sprites with the water objects so both receive the same filter in one pass.
+/// Room-authored underwater props stay on lyr_underwater_props (behind the
+/// player and behind lyr_water so the water pass captures and filters them).
+/// Foliage sprites are replaced with swaying draws on that same layer.
 underwater_props_setup = function() {
 	var _props = layer_get_id(props_layer_name);
-	if(!layer_get_visible(_props)) return;
-	var _water = layer_get_id("lyr_water");
+	if((_props == -1) || !layer_get_visible(_props)) return;
 	var _elements = layer_get_all_elements(_props);
 	for(var _i = 0; _i < array_length(_elements); _i++){
 		var _element = _elements[_i];
 		if(layer_get_element_type(_element) != layerelementtype_sprite) continue;
 		var _sprite = layer_sprite_get_sprite(_element);
 		if(array_get_index(foliage_sprites, _sprite) < 0){
-			layer_element_move(_element, _water);
 			continue;
 		}
 		var _index = floor(layer_sprite_get_index(_element));
@@ -91,8 +90,7 @@ underwater_props_setup = function() {
 		});
 		layer_sprite_destroy(_element);
 	}
-	if(array_length(foliage) > 0) layer_script_end(_water, underwater_foliage_draw_visible);
-	if(array_length(layer_get_all_elements(_props)) == 0) layer_enable_fx(_props, false);
+	if(array_length(foliage) > 0) layer_script_end(_props, underwater_foliage_draw_visible);
 };
 
 underwater_foliage_draw_visible = function(){

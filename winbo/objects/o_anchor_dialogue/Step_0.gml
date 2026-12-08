@@ -83,6 +83,12 @@ switch(presence_dialogue_phase) {
 				presence_dialogue_page_start();
 			}
 			else {
+				if(presence_dialogue_stage == "level_2") {
+					o_director.presence_level_2_dialogue_done = true;
+					with(o_dive_spring_tutorial) {
+						dive_spring_tutorial_on_dialogue_complete();
+					}
+				}
 				game_state_set_target(GameState.play);
 				ui_anchor_remove(o_anchor_dialogue);
 			}

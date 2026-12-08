@@ -20,7 +20,30 @@ function director_room_enter_gameplay(_request) {
 			}
 		}
 		
+		if(_request.target_room == r_game_level_presence){
+			presence_level_2_dialogue_done = false;
+			dive_spring_unlocked = (next_level != r_game_level_1);
+		}
+		else if(
+			_request.target_room == r_opening_cutscene
+			|| _request.target_room == r_tutorial
+			|| _request.target_room == r_game_level_1
+			|| _request.target_room == r_game_level_0_bonus_a
+			|| _request.target_room == r_game_level_0_bonus_b
+		){
+			dive_spring_unlocked = false;
+		}
+		else{
+			dive_spring_unlocked = true;
+		}
+
 		director_spawn_player_all_joined(_request.player_spawn_context);
+
+		if(_request.player_spawn_context == PlayerSpawnContext.bonus_return){
+			with(o_level_title_popup){
+				instance_destroy();
+			}
+		}
 		
 		with(o_player){
 			hp = PLAYER_HP_MAX_DEFAULT;

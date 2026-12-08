@@ -28,10 +28,6 @@
 	//Update Camera Position
 	camera_view_pos_update();
 	
-	//Update Camera Dimensions
+	//Update Camera Dimensions (and room clamp bounds)
 	camera_zoom_set_dimensions();
-	
-	//Limit camera to move anywhere in the room
-	position_clamp_min = new Vector2(width_half, height_half);  // Left/top edge
-	position_clamp_max = new Vector2(room_width - width_half, room_height - height_half);  // Right/bottom edge
 #endregion

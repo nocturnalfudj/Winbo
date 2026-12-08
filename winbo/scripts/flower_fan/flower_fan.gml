@@ -1,5 +1,7 @@
 #macro FLOWER_WIND_COAST_DECELERATION 1.1
 #macro FLOWER_WIND_ACCELERATION 1.5
+#macro FLOWER_WIND_SECOND_JUMP_ACCELERATION 4.5
+#macro FLOWER_WIND_SECOND_JUMP_RESPONSE_SCALE 1.6
 #macro FLOWER_WIND_RAMP_TIME (SECOND * 0.4)
 #macro FLOWER_WIND_GRAVITY_SCALE 0.15
 #macro FLOWER_WIND_FLUTTER_FADE (SECOND * 0.25)
@@ -75,6 +77,28 @@ function player_flower_wind_find(){
     return noone;
 }
 
+/// Player context. Inside an active wind tunnel, allow a requested Float to
+/// engage once speed along the wind no longer exceeds the tunnel speed so a
+/// higher jump (such as the Second Jump) does not stall through half the tunnel
+/// before catching the wind.
+function player_flower_wind_rising_float_ready(){
+    if(state != PlayerState.move || move_grounded || swim_active || air_spin_active || move_trapped){
+        return false;
+    }
+    var _px = (bbox_left + bbox_right) * 0.5;
+    var _py = (bbox_top + bbox_bottom) * 0.5;
+    var _count = instance_number(o_flower_fan);
+    for(var _i = 0; _i < _count; _i++){
+        var _fan = instance_find(o_flower_fan, _i);
+        if(_fan != flower_wind_spent && flower_fan_contains(_fan, _px, _py)){
+            var _direction = _fan.image_angle + (_fan.image_yscale >= 0 ? 90 : 270);
+            var _along = velocity.x * lengthdir_x(1, _direction) + velocity.y * lengthdir_y(1, _direction);
+            return _along <= max(0, _fan.wind_speed);
+        }
+    }
+    return false;
+}
+
 /// Player context. An ordinary airborne jump is never carried, but a wind
 /// tunnel lightens its gravity while rising and while descending.
 function player_flower_wind_drift_find(){
@@ -102,8 +126,9 @@ function player_flower_wind_apply(_fan){
     var _uy = lengthdir_y(1, _direction);
     var _dt = global.delta_time_factor_scaled;
     var _along = velocity.x * _ux + velocity.y * _uy;
-    var _blend = 1 - power(1 - clamp(_fan.wind_response, 0, 1), _dt);
-    var _limit = FLOWER_WIND_ACCELERATION * flower_wind_strength * _dt;
+    var _response = clamp(_fan.wind_response * (second_jump_active ? FLOWER_WIND_SECOND_JUMP_RESPONSE_SCALE : 1), 0, 1);
+    var _blend = 1 - power(1 - _response, _dt);
+    var _limit = (second_jump_active ? FLOWER_WIND_SECOND_JUMP_ACCELERATION : FLOWER_WIND_ACCELERATION * flower_wind_strength) * _dt;
     var _change = clamp((max(0, _fan.wind_speed) - _along) * _blend, -_limit, _limit);
     velocity.x += _ux * _change;
     velocity.y += _uy * _change;

@@ -248,6 +248,20 @@ is_player = true;
 	frolic_ramp_time = 0;
 	frolic_ramp_time_max = SECOND;
 	frolic_acceleration_factor = 2;
+	frolic_step_frame_last = -1;
+	frolic_step_sound_last = noone;
+	frolic_step_sounds = [
+		snd_player_frolic_1,
+		snd_player_frolic_2,
+		snd_player_frolic_3,
+		snd_player_frolic_4,
+		snd_player_frolic_5,
+		snd_player_frolic_6,
+		snd_player_frolic_7,
+		snd_player_frolic_8,
+		snd_player_frolic_9,
+		snd_player_frolic_10
+	];
 	enemy_bounce_acceleration_factor = 2;
 
 	//Air Spin

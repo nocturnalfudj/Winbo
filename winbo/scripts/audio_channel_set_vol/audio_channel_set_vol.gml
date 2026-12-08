@@ -7,7 +7,7 @@
 ///   Sets the volume for every sound associated with the channel and
 ///   updates the audio data structure.
 function audio_channel_set_vol(_channel,_vol,_t) {
-	var _snd_lst,_snd_lst_sz,_snd_id;
+	var _snd_lst,_snd_gain_lst,_snd_lst_sz,_snd_id,_gain_mult;
 
 	with(o_audio){
 		channel[@ _channel][AudioChannelProperty.volume] = _vol;
@@ -15,11 +15,13 @@ function audio_channel_set_vol(_channel,_vol,_t) {
 		if(_channel == AudioChannel.sfx)
 			_vol *= sfx_multiplier;
 		_snd_lst = channel[_channel][AudioChannelProperty.sound_list];
+		_snd_gain_lst = channel[_channel][AudioChannelProperty.sound_gain_list];
 		_snd_lst_sz = ds_list_size(_snd_lst);
 	}
 
 	for(var _i=0;_i<_snd_lst_sz;_i++){
 		_snd_id = _snd_lst[| _i];
-		audio_sound_gain(_snd_id,_vol,_t);
+		_gain_mult = _snd_gain_lst[| _i];
+		audio_sound_gain(_snd_id,_vol * _gain_mult,_t);
 	}
 }

@@ -78,6 +78,31 @@ function text_rich_draw_characters(_gui_scale, _offset_x = 0, _offset_y = 0) {
 		var _center_x = _char_x + (_char_width_unscaled * _gui_scale) / 2;
 		var _center_y = _char_y + (_char_height_unscaled * _gui_scale) / 2;
 		
+		// Optional inline keycap icon substitution
+		var _inline_sprite = noone;
+		if ((rich_inline_down_arrow_char != "") && (_char_text == rich_inline_down_arrow_char)) {
+			_inline_sprite = Keyboard_Black_Arrow_Down;
+		}
+		else if ((rich_inline_up_arrow_char != "") && (_char_text == rich_inline_up_arrow_char)) {
+			_inline_sprite = Keyboard_Black_Arrow_Up;
+		}
+
+		if (_inline_sprite != noone) {
+			var _icon_scale = (_font_height * 0.72) / max(1, sprite_get_height(_inline_sprite));
+			draw_sprite_ext(
+				_inline_sprite,
+				0,
+				_center_x,
+				_center_y,
+				_icon_scale * _char_scale_x,
+				_icon_scale * _char_scale_y,
+				_char_angle,
+				_char_colour,
+				_char_alpha
+			);
+			continue;
+		}
+
 		// Draw shadow if enabled
 		if (shadow_enable) {
 			var _shadow_x = _center_x + shadow_x * _char_scale_x;

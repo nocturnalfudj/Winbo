@@ -29,6 +29,19 @@ function presence_dialogue_pages_prepare(_pages) {
 function presence_dialogue_pages_create(_stage) {
 	switch(_stage) {
 
+		case "level_2":
+			return presence_dialogue_pages_prepare([
+				presence_dialogue_page("Perhaps you have noticed it, Winbo. Our adversaries|all look the same. They sound the same and they|think the same...Carbon copies of eachother.", 3, 0.90, 900),
+				presence_dialogue_page("Such a boresome menace should be driven|out immediately. I believe The Dive Spring|would assist you with that.", 3, 0.90, 820),
+				presence_dialogue_page("Do you remember how to perform The Dive Spring?|It's one of your old favourites. I believe it|started by pushing @ whilst in midair...", 3, 0.90, 860),
+				presence_dialogue_page("Refresh yourself on this manoeuvre; then|go forth. Use it to crush these irksome|fools. Let us tarry no longer.", 3, 0.90, 820),
+			]);
+
+		case "level_2_repeat":
+			return presence_dialogue_pages_prepare([
+				presence_dialogue_page("There is nothing more to be said, Winbo.|Once you have refamiliarized yourself with|the Dive Spring; let us move on.", 3, 0.90, 820),
+			]);
+
 		case "level_3":
 			return presence_dialogue_pages_prepare([
 				presence_dialogue_page("They fear you|because they can|not understand", 3),

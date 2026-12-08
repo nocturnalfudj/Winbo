@@ -27,12 +27,13 @@
 		case GameState.start:
 			audio_game_state_start();
 		break;
+
+		case GameState.play:
+			audio_gameplay_underwater_music_update();
+		break;
 		
 		case GameState.gameover:
-			if(music_snd_id_game != noone){
-				audio_stop_sound(music_game);
-				music_snd_id_game = noone;
-			}
+			audio_gameplay_music_stop_instances();
 		break;
 		
 		case GameState.stop:

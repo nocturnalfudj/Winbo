@@ -32,6 +32,14 @@ function director_room_finalize_gameplay(_request) {
 		instance_create_layer(0,0,"lyr_player",o_opening_cutscene_controller);
 	}
 
+	if(_request.target_room == r_game_level_presence && o_director.next_level == r_game_level_2) {
+		instance_create_layer(0,0,"lyr_hud",o_dive_spring_tutorial);
+	}
+
+	if(_request.target_room == r_game_level_1 && _request.player_spawn_context == PlayerSpawnContext.level_start) {
+		instance_create_layer(0,0,"lyr_cutscene",o_level_title_popup);
+	}
+
 	if(_request.target_room == r_game_level_1 || _request.target_room == r_game_level_2) {
 		instance_create_layer(0,0,"lyr_spawner",o_floating_decor_controller);
 	}

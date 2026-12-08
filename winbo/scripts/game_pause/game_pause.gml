@@ -8,6 +8,9 @@ function game_pause(){
 		if(music_snd_id_game != noone && audio_is_playing(music_snd_id_game)){
 			audio_pause_sound(music_snd_id_game);
 		}
+		if(music_snd_id_game_underwater != noone && audio_is_playing(music_snd_id_game_underwater)){
+			audio_pause_sound(music_snd_id_game_underwater);
+		}
 	}
 	
 	//Go To Pause Game State

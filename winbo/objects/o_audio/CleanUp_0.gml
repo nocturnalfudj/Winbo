@@ -1,11 +1,13 @@
 //Delete Channel Sound Lists
-var _lst;
+var _lst,_gain_lst;
 for(var _i=0;_i<AudioChannel.SIZE;_i++){
 	_lst = channel[_i][AudioChannelProperty.sound_list];
 	if(ds_exists(_lst,ds_type_list)){
 		ds_list_destroy(_lst);
 		if(DEBUG_CLEANUP) sdm("Sound list destroyed id : " + string(_lst));
 	}
+	_gain_lst = channel[_i][AudioChannelProperty.sound_gain_list];
+	ds_list_destroy(_gain_lst);
 }
 
 #region Save

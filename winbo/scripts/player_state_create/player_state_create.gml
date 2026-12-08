@@ -12,18 +12,17 @@ function player_state_create(){
 		return;
 	}
 
-	// Presence has its own room reveal. Spawn Winbo normally at the authored
-	// marker instead of replaying the large level-entry sequence over it.
-	if(spawn_context == PlayerSpawnContext.presence_start){
-		// The generic Create path starts the actor fully transparent and grows it
-		// in. That made a normal Presence-room spawn look absent and left the
-		// marker's one-pixel floor overlap untreated. Reuse the one-time entry
-		// normalization without playing any level-entry artwork or movement.
-		var _presence_transform;
-		_presence_transform = transform[TransformType.anchor];
-		transform_set(_presence_transform, TransformValue.xscale, 1, false);
-		transform_set(_presence_transform, TransformValue.yscale, 1, false);
-		transform_set(_presence_transform, TransformValue.alpha, 1, false);
+	// Presence and bonus-room spawns start immediately at full scale instead of
+	// running the generic grow-in animation, which lets gravity drop a zero-scale
+	// mask into the floor before it expands.
+	if(spawn_context == PlayerSpawnContext.presence_start
+	|| spawn_context == PlayerSpawnContext.bonus_start
+	|| spawn_context == PlayerSpawnContext.bonus_return){
+		var _spawn_transform;
+		_spawn_transform = transform[TransformType.anchor];
+		transform_set(_spawn_transform, TransformValue.xscale, 1, false);
+		transform_set(_spawn_transform, TransformValue.yscale, 1, false);
+		transform_set(_spawn_transform, TransformValue.alpha, 1, false);
 		player_stage_entrance_finish();
 		return;
 	}
@@ -204,18 +203,24 @@ function player_stage_entrance_finish(){
 	state = PlayerState.move;
 }
 
-/// @summary Resolve the one-pixel overlap produced when an authored player
-/// start marker sits exactly on a platform's collision edge.
+/// @summary Resolve minor floor overlap produced when a spawn or bonus return
+/// sits on or slightly inside a platform's collision edge.
 function player_spawn_floor_overlap_resolve(){
-	if(place_meeting(x,y,move_collision_object)
-	&& !place_meeting(x,y - 1,move_collision_object)) {
-		y -= 1;
-		transform_set(
-			transform[TransformType.anchor],
-			TransformValue.y,
-			y,
-			false
-		);
+	if(!place_meeting(x,y,move_collision_object)) {
+		return;
+	}
+
+	for(var _lift = 1; _lift <= 16; _lift++){
+		if(!place_meeting(x,y - _lift,move_collision_object)){
+			y -= _lift;
+			transform_set(
+				transform[TransformType.anchor],
+				TransformValue.y,
+				y,
+				false
+			);
+			return;
+		}
 	}
 }
 

@@ -343,7 +343,11 @@ function player_collisions(){
 				}
 			}
 				else{
-					// Normal door behavior follows the campaign progression metadata.
+					if(o_director.bonus_room_active && (o_director.bonus_room_origin != noone)){
+						bonus_room_transition(o_director.bonus_room_origin);
+					}
+					else{
+						// Normal door behavior follows the campaign progression metadata.
 						var _transition = level_select_build_transition(room);
 						if (!is_undefined(_transition)) {
 							level_select_apply_transition(_transition, false);
@@ -379,6 +383,7 @@ function player_collisions(){
 							}
 						}
 					}
+				}
 				}
 			#endregion
 				

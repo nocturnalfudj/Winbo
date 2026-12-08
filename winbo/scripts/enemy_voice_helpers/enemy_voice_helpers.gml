@@ -1,3 +1,6 @@
+// +2 dB uniform boost for gameplay enemy voice lines (10^(2/20))
+#macro ENEMY_VOICE_GAIN_MULTIPLIER 1.2589254
+
 function enemy_voice_helpers() {
 }
 
@@ -26,7 +29,7 @@ function enemy_voice_choose(_sounds){
 	return _sounds[irandom(_count - 1)];
 }
 
-function enemy_voice_play(_enemy, _sound, _interrupt = false){
+function enemy_voice_play(_enemy, _sound, _interrupt = false, _gain_multiplier = ENEMY_VOICE_GAIN_MULTIPLIER){
 	if(_sound == noone){
 		return false;
 	}
@@ -40,6 +43,6 @@ function enemy_voice_play(_enemy, _sound, _interrupt = false){
 		_enemy.voice_snd_id = noone;
 	}
 
-	_enemy.voice_snd_id = audio_sound_play(_sound, AudioChannel.sfx, false, 0, 0, true, 1, 1);
+	_enemy.voice_snd_id = audio_sound_play(_sound, AudioChannel.sfx, false, 0, 0, true, 1, 1, _gain_multiplier);
 	return (_enemy.voice_snd_id != noone);
 }

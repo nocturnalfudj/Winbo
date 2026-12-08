@@ -75,7 +75,9 @@
 		none,
 		level_start,
 		presence_start,
-		tutorial_continue
+		tutorial_continue,
+		bonus_start,
+		bonus_return
 	}
 #endregion
 
@@ -248,6 +250,12 @@ status_effect_system_data_setup();
 	
 	// Flag to prevent life deduction during level transitions
 	level_transitioning = false;
+
+	// Dive Spring is locked until Presence Room 2 (between Level 1 and Level 2)
+	dive_spring_unlocked = false;
+
+	// Tracks whether the player has finished the initial Presence Room 2 dialogue
+	presence_level_2_dialogue_done = false;
 	
 	// Initialize level select system
 	level_select_init();

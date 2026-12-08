@@ -315,6 +315,12 @@ function player_liquid_surface_crossing_update(){
 		var _surface = _crossing.surface;
 		player_liquid_splash(_crossing.x, _surface.left, _surface.right,
 			_surface.top, _owner.splash_colour);
+		if((_owner.object_index == o_volume_water) || object_is_ancestor(_owner.object_index, o_volume_water)){
+			var _water_sound = _up
+				? choose(snd_water_leave_1, snd_water_leave_2)
+				: choose(snd_water_enter_1, snd_water_enter_2);
+			audio_sound_play(_water_sound, AudioChannel.sfx, false, 0, 0, true, 1, 1);
+		}
 		with(_owner) liquid_impulse(_crossing.x, _surface.top, 3, 128, !_up);
 	}
 	liquid_surface_previous_x = x;

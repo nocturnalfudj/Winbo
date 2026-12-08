@@ -122,6 +122,7 @@ function player_state_move(){
 							if(sprite_current != sprite_frolic){
 								player_frolic_begin_sprite();
 							}
+							player_frolic_step_audio_update();
 						}
 						else{
 							if(sprite_current != sprite_walk){
@@ -267,7 +268,8 @@ function player_state_move(){
 
 		if(jump_float_requested && player_jump_float_active() && !(_jump_pressed_now && _jump_available_now)){
 			if((float_countdown > 0) && (!move_grounded) && !player_ground_within(float_ground_clearance)){
-				if((acceleration.y >= 0) && (velocity.y >= 0) && !player_flourish_cancel_locked()){
+				var _wind_float_ready = player_flower_wind_rising_float_ready();
+				if((((acceleration.y >= 0) && (velocity.y >= 0)) || _wind_float_ready) && !player_flourish_cancel_locked()){
 					player_frolic_clear();
 					player_landing_context_clear();
 					player_float_begin_from_flourish();
@@ -298,7 +300,7 @@ function player_state_move(){
 	#endregion
 
 	#region Jump Hold (Variable Jump Height)
-		if(jump_hold_enable && !move_grounded){
+		if(state == PlayerState.move && jump_hold_enable && !move_grounded){
 			if(!input_current[UserControl.jump]){
 				jump_hold_allow_countdown = 0;
 			}
@@ -537,7 +539,43 @@ function player_frolic_can_activate(_bump_block, _landing_block){
 function player_frolic_clear(){
 	frolic_active = false;
 	frolic_ramp_time = 0;
+	frolic_step_frame_last = -1;
 	movement_input_move_acceleration_factor_set(1);
+}
+
+function player_frolic_step_audio_update(){
+	if(!frolic_active || !move_grounded || (sprite_current != sprite_frolic) || image.is_playing_queued){
+		frolic_step_frame_last = -1;
+		return;
+	}
+
+	var _frame = floor(image.position);
+	if(_frame == frolic_step_frame_last){
+		return;
+	}
+
+	// Foot-contact squash frames in the 20-frame frolic loop are frames 4 and 14.
+	var _prev = frolic_step_frame_last;
+	var _hit_contact = (_frame == 4) || (_frame == 14)
+		|| ((_prev >= 0) && (_prev < 4) && (_frame > 4))
+		|| ((_prev >= 0) && (_prev < 14) && (_frame > 14));
+	frolic_step_frame_last = _frame;
+
+	if(!_hit_contact){
+		return;
+	}
+
+	var _count = array_length(frolic_step_sounds);
+	if(_count <= 0){
+		return;
+	}
+
+	var _sound = frolic_step_sounds[irandom(_count - 1)];
+	if((_count > 1) && (_sound == frolic_step_sound_last)){
+		_sound = frolic_step_sounds[(array_get_index(frolic_step_sounds, _sound) + 1 + irandom(_count - 2)) mod _count];
+	}
+	frolic_step_sound_last = _sound;
+	audio_sound_play(_sound, AudioChannel.sfx, false, 0, 0, true, 1, 1);
 }
 
 function player_frolic_update(_frolic_allowed){
@@ -661,6 +699,10 @@ function player_air_spin_begin_sprite(){
 }
 
 function player_dive_spring_try_start(){
+	if(!o_director.dive_spring_unlocked){
+		return false;
+	}
+
 	var _down_pressed;
 	_down_pressed = (input_current[UserControl.down] && !input_previous[UserControl.down]) || keyboard_check_pressed(vk_down);
 
@@ -696,6 +738,9 @@ function player_dive_spring_try_start(){
 	image_system_setup(sprite_dive_spring, dive_spring_startup_fps, true, true, dive_spring_descent_loop_start_frame, dive_spring_descent_loop_end_frame);
 	image_set_frame(image, 0);
 	if(_from_flourish) player_flourish_cancel_transition(sprite_transition_flourish_jump_to_dive);
+	with(o_dive_spring_tutorial){
+		dive_spring_tutorial_on_dive_started();
+	}
 	return true;
 }
 
@@ -1341,6 +1386,9 @@ function player_dive_spring_begin_spring(){
 	}
 	image_system_setup(sprite_dive_spring, 0, false, false, 0, IMAGE_LOOP_FULL);
 	image_set_frame(image, dive_spring_launch_frame);
+	with(o_dive_spring_tutorial){
+		dive_spring_tutorial_on_jump_succeeded();
+	}
 }
 
 function player_dive_spring_begin_fail(){

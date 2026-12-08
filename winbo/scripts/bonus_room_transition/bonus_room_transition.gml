@@ -9,11 +9,19 @@ function bonus_room_transition(_target_room) {
 	var _bonus_room_origin;
 	_bonus_room_origin = o_director.bonus_room_origin;
 	
-	// Bonus-room arrivals spawn at the destination marker without the normal
-	// level-entry animation. The saved origin coordinates are reserved for return.
+	var _is_bonus_return;
+	_is_bonus_return = _was_bonus_room_active && (_target_room == _bonus_room_origin);
+
+	var _spawn_context;
+	_spawn_context = _is_bonus_return
+		? PlayerSpawnContext.bonus_return
+		: PlayerSpawnContext.bonus_start;
+	
+	// Bonus-room arrivals and returns spawn cleanly at full scale without the
+	// level-entry sequence or grow-in scale animation.
 	if(!director_gameplay_transition_request(
 		_target_room,
-		director_gameplay_transition_options_build(_target_room, false, false, false, GameState.play, PlayerSpawnContext.none)
+		director_gameplay_transition_options_build(_target_room, false, false, false, GameState.play, _spawn_context)
 	)){
 		return false;
 	}

@@ -10,7 +10,7 @@
   "compression": 0,
   "compressionQuality": 4,
   "conversionMode": 0,
-  "duration": 182.661497,
+  "duration": 182.661474,
   "exportDir": "",
   "name": "music_level_2",
   "parent": {

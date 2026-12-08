@@ -101,7 +101,7 @@ switch(phase) {
 		&& player_entry_motion_complete
 		&& soldier_frame >= soldier_notice_frame
 		&& !dialogue_played) {
-			enemy_voice_play(id,snd_opening_cutscene_npc_dialogue,false);
+			enemy_voice_play(id,snd_opening_cutscene_npc_dialogue,false,1);
 			dialogue_played = true;
 		}
 
@@ -183,7 +183,7 @@ switch(phase) {
 				defeat_elapsed = 0;
 				opening_cutscene_sfx_stop(voice_snd_id);
 				voice_snd_id = noone;
-				enemy_voice_play(id,snd_opening_cutscene_npc_death_scream,false);
+				enemy_voice_play(id,snd_opening_cutscene_npc_death_scream,false,1);
 				stomp_smoke_pending = true;
 				stomp_smoke_delay_elapsed = 0;
 				stomp_smoke_frame = -1;

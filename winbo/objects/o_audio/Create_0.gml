@@ -11,11 +11,13 @@ sfx_multiplier = 2;
 
 #region Music
 	music_snd_id_game = noone;
+	music_snd_id_game_underwater = noone;
 	music_snd_id_menu = noone;
 	
 	music_menu = music_main_menu;
 	music_menu_skip_intro = true;
 	music_game = noone;
+	music_game_underwater = noone;
 #endregion
 
 // Track previous game state so we can handle cross-state audio transitions robustly
@@ -24,6 +26,8 @@ prev_game_state = global.game_state;
 #region Gameplay Music
 	// Variable to store current music's loop point
 	music_game_loop_start = 0;
+	music_underwater_blend = 0;
+	music_underwater_fade_duration = SECOND * 0.4;
 #endregion
 
 #region Channels
@@ -38,6 +42,7 @@ prev_game_state = global.game_state;
 		volume,
 		volume_ini,
 		sound_list,
+		sound_gain_list,
 		sound_num
 	}
 
@@ -45,6 +50,7 @@ prev_game_state = global.game_state;
 		channel[_i][AudioChannelProperty.volume] = 1;
 		channel[_i][AudioChannelProperty.volume_ini] = 1;
 		channel[_i][AudioChannelProperty.sound_list] = ds_list_create();
+		channel[_i][AudioChannelProperty.sound_gain_list] = ds_list_create();
 		channel[_i][AudioChannelProperty.sound_num] = 0;
 	}
 	

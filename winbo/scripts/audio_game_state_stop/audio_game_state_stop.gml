@@ -1,23 +1,21 @@
 /// @desc Stops game music and cleans channel lists when leaving gameplay
 function audio_game_state_stop() {
-	if(music_snd_id_game != noone){
-		audio_stop_sound(music_game);
-		music_snd_id_game = noone;
-	}
+	audio_gameplay_music_stop_instances();
+	music_game = noone;
+	music_game_underwater = noone;
+	music_game_loop_start = 0;
 
 	#region Clear Music Channel Sound List
-		var _lst,_num;
+		var _lst,_gain_lst,_num;
 		_num = channel[AudioChannel.music][AudioChannelProperty.sound_num];
 
 		if(_num > 0){
 			_lst = channel[AudioChannel.music][AudioChannelProperty.sound_list];
+			_gain_lst = channel[AudioChannel.music][AudioChannelProperty.sound_gain_list];
 	
-			for(var _i=0;_i<_num;_i++){
-				ds_list_delete(_lst,_i);
-				_num -= 1;
-				_i -= 1;
-			}
-			channel[AudioChannel.music][AudioChannelProperty.sound_num] = _num;
+			ds_list_clear(_lst);
+			ds_list_clear(_gain_lst);
+			channel[AudioChannel.music][AudioChannelProperty.sound_num] = 0;
 		}
 	#endregion
 

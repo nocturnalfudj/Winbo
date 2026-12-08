@@ -8,7 +8,8 @@
 /// @param _mute_check Respect channel mute settings when true.
 /// @param _pitch_min Minimum random pitch multiplier.
 /// @param _pitch_max Maximum random pitch multiplier.
-function audio_sound_play(_sound,_channel,_loop,_priority,_gain_time,_mute_check,_pitch_min,_pitch_max){
+/// @param _gain_multiplier Optional per-sound linear gain multiplier (default 1).
+function audio_sound_play(_sound,_channel,_loop,_priority,_gain_time,_mute_check,_pitch_min,_pitch_max,_gain_multiplier = 1){
 	//Immediately Return Noone if Sound is Noone
 	if(_sound == noone){
 		return noone;
@@ -27,6 +28,9 @@ function audio_sound_play(_sound,_channel,_loop,_priority,_gain_time,_mute_check
 		
 		if(is_undefined(_pitch_max))
 			_pitch_max = 1;
+
+		if(is_undefined(_gain_multiplier))
+			_gain_multiplier = 1;
 	#endregion
 
 	var _sound_id;
@@ -36,6 +40,7 @@ function audio_sound_play(_sound,_channel,_loop,_priority,_gain_time,_mute_check
 		_volume = channel[_channel][AudioChannelProperty.volume] * volume_master;
 		if(_channel == AudioChannel.sfx)
 			_volume *= sfx_multiplier;
+		_volume *= _gain_multiplier;
 	
 		if(_volume <= 0){
 			_volume_is_muted = true;
@@ -56,10 +61,12 @@ function audio_sound_play(_sound,_channel,_loop,_priority,_gain_time,_mute_check
 				audio_sound_gain(_sound_id,_volume,_gain_time);
 			}
 
-			var _sound_list;
+			var _sound_list,_sound_gain_list;
 			_sound_list = channel[_channel][AudioChannelProperty.sound_list];
+			_sound_gain_list = channel[_channel][AudioChannelProperty.sound_gain_list];
 
 			ds_list_add(_sound_list,_sound_id);
+			ds_list_add(_sound_gain_list,_gain_multiplier);
 			//channel[_channel][AudioChannelProperty.sound_num] = ds_list_size(_sound_list);
 			channel[_channel][AudioChannelProperty.sound_num] += 1;
 			
