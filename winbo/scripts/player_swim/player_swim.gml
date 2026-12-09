@@ -14,11 +14,11 @@ function player_swim_setup(){
 	swim_dash_input_pressed = false;
 	swim_dash_input_direction = 0;
 	swim_bubble_countdown = 0;
-	// Presses in the first three frames of a burst are ignored, and the next
-	// launch waits five gameplay frames after the burst ends.
-	swim_dash_chain_delay = 3;
-	swim_dash_recovery_max = 5;
-	swim_dash_recovery = 0;
+	// spr_player_swim_dash finishes its main torpedo spin at frame 12, with
+	// frames 12-16 settling back to neutral. Gate the next dash on frame 12 and
+	// buffer a tap only in the final two frames of the spin (frames 10-11).
+	swim_dash_ready_frame = 12;
+	swim_dash_buffer_frame = 10;
 	swim_dash_chain_pending = false;
 	swim_dash_chain_direction = 0;
 	swim_acceleration = 1.8;
@@ -43,7 +43,6 @@ function player_swim_contact_update(){
 	swim_direction_previous = -1;
 	swim_dash_visual = false;
 	swim_dash_chain_pending = false;
-	swim_dash_recovery = 0;
 	if(swim_active){
 		jump_face_locked = false;
 		jump_float_requested = false;
@@ -61,11 +60,11 @@ function player_swim_contact_update(){
 		image_system_setup(spr_player_swim, 15, true, true, 5, IMAGE_LOOP_FULL);
 		image_set_frame(image, 0);
 		if(state == PlayerState.dash){
-			swim_dash_recovery = swim_dash_recovery_max;
 			swim_dash_direction = input_move_direction;
 			swim_dash_face_horizontal = face_horizontal;
 			swim_dash_visual = true;
 			image_system_setup(spr_player_swim_dash, 15, true, false, 0, IMAGE_LOOP_FULL);
+			image_set_frame(image, 0);
 		}
 		player_swim_bubbles(false, 90, true);
 	}
@@ -154,7 +153,10 @@ function player_swim_integrate(){
 
 function player_swim_move(){
 	character_health();
-	if(state != PlayerState.move) return;
+	if(state != PlayerState.move){
+		swim_dash_chain_pending = false;
+		return;
+	}
 	player_swim_tick();
 	if(input_move_magnitude > 0.15){
 		var _direction = (round(input_move_direction / 90) * 90) mod 360;
@@ -172,22 +174,37 @@ function player_swim_move(){
 	move_grounded = false;
 	var _dash_current = input_current[UserControl.dash];
 	var _dash_previous = input_previous[UserControl.dash];
-	if(swim_dash_recovery > 0){
-		swim_dash_recovery = max(0, swim_dash_recovery - global.delta_time_factor_scaled);
-		// A press during recovery waits for it to end, like a late press during
-		// the burst, so a tap timed to the end of a dash is never dropped.
-		if(swim_dash_input_pressed || (_dash_current && !_dash_previous)){
+	var _dash_pressed = _dash_current && !_dash_previous;
+	var _dash_locked = swim_dash_visual
+		&& (sprite_current == spr_player_swim_dash)
+		&& (image != noone)
+		&& image.animate
+		&& (image.position < swim_dash_ready_frame);
+	if(_dash_locked){
+		// Buffer only taps near the end of the main spin so early mashing
+		// cannot queue a delayed dash, while timed chains still fire on frame 12.
+		if((image.position >= swim_dash_buffer_frame) && (swim_dash_input_pressed || _dash_pressed)){
 			swim_dash_chain_pending = true;
 			swim_dash_chain_direction = swim_dash_input_pressed ? swim_dash_input_direction
 				: ((input_move_magnitude > 0.15) ? input_move_direction : swim_dash_direction);
 		}
 		input_current[UserControl.dash] = false;
 	}
-	else if(swim_dash_input_pressed || swim_dash_chain_pending){
-		var _dash_direction = swim_dash_input_pressed ? swim_dash_input_direction : swim_dash_chain_direction;
+	else if(swim_dash_input_pressed){
 		swim_dash_chain_pending = false;
-		input_move_direction = _dash_direction;
-		input_aim_direction = _dash_direction;
+		input_move_direction = swim_dash_input_direction;
+		input_aim_direction = swim_dash_input_direction;
+		input_move_magnitude = 1;
+		input_current[UserControl.dash] = true;
+		input_previous[UserControl.dash] = false;
+	}
+	else if(_dash_pressed){
+		swim_dash_chain_pending = false;
+	}
+	else if(swim_dash_chain_pending){
+		swim_dash_chain_pending = false;
+		input_move_direction = swim_dash_chain_direction;
+		input_aim_direction = swim_dash_chain_direction;
 		input_move_magnitude = 1;
 		input_current[UserControl.dash] = true;
 		input_previous[UserControl.dash] = false;
@@ -198,7 +215,6 @@ function player_swim_move(){
 	input_previous[UserControl.dash] = _dash_previous;
 	move_grounded = _grounded;
 	if(state == PlayerState.dash){
-		swim_dash_recovery = swim_dash_recovery_max;
 		// No burst movement has run yet. The previous swim step may still
 		// report floor contact, which mustn't turn this new dash into a bump.
 		collision.Set(0, 0);
@@ -217,10 +233,6 @@ function player_swim_move(){
 
 function player_swim_dash(){
 	player_input();
-	var _chain_pressed = swim_dash_input_pressed
-		|| (input_current[UserControl.dash] && !input_previous[UserControl.dash]);
-	var _chain_direction = swim_dash_input_pressed ? swim_dash_input_direction
-		: ((input_move_magnitude > 0.15) ? input_move_direction : swim_dash_direction);
 	// Dash direction stays locked through the impulse; input polling still
 	// consumes button edges so holding dash never repeats automatically.
 	input_move_direction = swim_dash_direction;
@@ -229,10 +241,6 @@ function player_swim_dash(){
 	if(state != PlayerState.dash){
 		swim_dash_chain_pending = false;
 		return;
-	}
-	if(_chain_pressed && dash_countdown_max - dash_countdown >= swim_dash_chain_delay){
-		swim_dash_chain_pending = true;
-		swim_dash_chain_direction = _chain_direction;
 	}
 	player_swim_tick();
 	bump_allow_countdown = bump_allow_countdown_max;
@@ -244,7 +252,7 @@ function player_swim_dash(){
 		state = PlayerState.move;
 		velocity_retention = velocity_retention_default;
 		speed_stretch_enable = false;
-		// Swimming uses its own recovery timer after the burst.
+		// Swimming gates the next dash on the dash animation rather than dash_cooldown.
 		dash_cooldown = 0;
 	}
 	character_face(false);
@@ -257,6 +265,7 @@ function player_swim_visual_update(){
 	if(swim_dash_visual){
 		if(sprite_current == spr_player_swim_dash && image.animate) return;
 		swim_dash_visual = false;
+		if(sprite_current != spr_player_swim_dash) swim_dash_chain_pending = false;
 		character_face(false);
 	}
 	if(sprite_current != spr_player_swim){
