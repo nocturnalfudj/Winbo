@@ -59,3 +59,119 @@ function bonus_room_transition(_target_room) {
 	// DO NOT reset level timer (bonus room is part of the level)
 	return true;
 }
+
+/// @function bonus_room_exit_to_origin
+/// @summary Leave the current bonus room and come back out of its Bonus Room Door in the parent level.
+/// @returns {bool} True if the transition request was accepted.
+function bonus_room_exit_to_origin() {
+	// Entered through a Bonus Room Door: return to where Winbo went in.
+	if(o_director.bonus_room_active && (o_director.bonus_room_origin != noone)){
+		return bonus_room_transition(o_director.bonus_room_origin);
+	}
+
+	// Started straight from Level Select or the room editor, so no door was used.
+	// Bonus rooms are registered with their parent level as the next level.
+	var _bonus_room;
+	_bonus_room = room;
+	if(director_environment_resolve_room(_bonus_room) != Environment.bonus_room_environment){
+		return false;
+	}
+
+	var _parent_level;
+	_parent_level = level_select_get_next_level(_bonus_room);
+	if(is_undefined(_parent_level)){
+		return false;
+	}
+
+	var _parent_room;
+	_parent_room = _parent_level.level_room;
+
+	var _options;
+	_options = director_gameplay_transition_options_build(_parent_room, false, false, false, GameState.play, PlayerSpawnContext.bonus_return);
+	_options.setup_script = bonus_room_return_setup_outside_door;
+
+	if(!director_gameplay_transition_request(_parent_room, _options)){
+		return false;
+	}
+
+	o_director.bonus_room_origin = noone;
+	o_director.bonus_room_active = false;
+	o_director.bonus_room_entry_x = 0;
+	o_director.bonus_room_entry_y = 0;
+	o_director.bonus_room_return_door_target = _bonus_room;
+
+	sdm("Returning to " + room_get_name(_parent_room) + " from directly started bonus room " + room_get_name(_bonus_room), LOG_COLOUR_COMMAND_SUCCESS);
+	return true;
+}
+
+/// @function bonus_room_return_setup_outside_door
+/// @summary Gameplay transition setup that spawns Winbo on the floor at the parent level's door into the bonus room.
+/// @param {struct} _request Active gameplay transition request.
+/// @returns {bool} True to continue the transition.
+function bonus_room_return_setup_outside_door(_request) {
+	var _bonus_room;
+	_bonus_room = o_director.bonus_room_return_door_target;
+	o_director.bonus_room_return_door_target = noone;
+
+	var _door_found, _door_x, _door_y;
+	_door_found = false;
+	_door_x = 0;
+	_door_y = 0;
+	with(o_door_bonus){
+		if(!_door_found && (room_target == _bonus_room)){
+			_door_found = true;
+			_door_x = x;
+			_door_y = y;
+		}
+	}
+
+	if(_door_found){
+		// director_spawn_player uses these once the bonus room is no longer active.
+		o_director.bonus_room_entry_x = _door_x;
+		o_director.bonus_room_entry_y = _door_y;
+	}
+	else{
+		sdm("No Bonus Room Door in " + room_get_name(room) + " leads to " + room_get_name(_bonus_room) + "; using the level start", LOG_COLOUR_COMMAND_ERROR);
+	}
+
+	director_room_enter_gameplay(_request);
+
+	if(_door_found){
+		// The door is placed by its centre, so settle Winbo onto the floor beneath it.
+		// Actors spawn at zero scale, so probe with the full-size mask Winbo arrives at.
+		with(o_player){
+			var _xscale_spawn, _yscale_spawn;
+			_xscale_spawn = image_xscale;
+			_yscale_spawn = image_yscale;
+			image_xscale = 1;
+			image_yscale = 1;
+
+			var _settle_limit;
+			_settle_limit = 1024;
+			while((_settle_limit > 0) && place_meeting(x, y, move_collision_object)){
+				y -= 1;
+				_settle_limit -= 1;
+			}
+
+			var _y_clear;
+			_y_clear = y;
+			_settle_limit = 1024;
+			while((_settle_limit > 0) && !place_meeting(x, y + 1, move_collision_object)){
+				y += 1;
+				_settle_limit -= 1;
+			}
+			if(_settle_limit <= 0){
+				// No floor below the door: leave Winbo clear of walls and let gravity act.
+				y = _y_clear;
+			}
+
+			image_xscale = _xscale_spawn;
+			image_yscale = _yscale_spawn;
+
+			// The anchor transform drives position, so it must match the settled spot.
+			transform_set(transform[TransformType.anchor], TransformValue.y, y, false);
+		}
+	}
+
+	return true;
+}

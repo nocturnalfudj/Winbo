@@ -166,7 +166,7 @@
             {"name":"g_AddCol","type":1,"value":"#FF000000",},
             {"name":"g_DistortTexture","type":2,"value":"_filter_underwater_noise_sprite",},
           ],"resourceType":"GMRInstanceLayer","resourceVersion":"2.0","userdefinedDepth":false,"visible":true,},
-        {"$GMRInstanceLayer":"","%Name":"lyr_water","depth":3700,"effectEnabled":true,"effectType":"_filter_underwater","gridX":32,"gridY":32,"hierarchyFrozen":false,"inheritLayerDepth":true,"inheritLayerSettings":true,"inheritSubLayers":true,"inheritVisibility":false,"instances":[
+        {"$GMRInstanceLayer":"","%Name":"lyr_water","depth":3700,"effectEnabled":true,"effectType":"_filter_underwater","gridX":32,"gridY":32,"hierarchyFrozen":false,"inheritLayerDepth":true,"inheritLayerSettings":false,"inheritSubLayers":true,"inheritVisibility":true,"instances":[
             {"$GMRInstance":"v4","%Name":"inst_160CDF93","colour":4294967295,"frozen":false,"hasCreationCode":false,"ignore":false,"imageIndex":0,"imageSpeed":1.0,"inheritCode":false,"inheritedItemId":null,"inheritItemSettings":false,"isDnd":false,"name":"inst_160CDF93","objectId":{"name":"o_volume_water","path":"objects/o_volume_water/o_volume_water.yy",},"properties":[],"resourceType":"GMRInstance","resourceVersion":"2.0","rotation":0.0,"scaleX":13.3,"scaleY":1.734375,"x":33229.0,"y":9368.0,},
           ],"layers":[],"name":"lyr_water","properties":[
             {"name":"g_Distort1Speed","type":0,"value":"0.032",},

@@ -271,6 +271,9 @@ status_effect_system_data_setup();
 	// Stores player position when entering bonus room (for return spawn)
 	bonus_room_entry_x = 0;
 	bonus_room_entry_y = 0;
+
+	// Bonus room whose parent door should be used when returning from a direct start
+	bonus_room_return_door_target = noone;
 #endregion
 
 #macro ANIMATION_FPS_DEFAULT 15

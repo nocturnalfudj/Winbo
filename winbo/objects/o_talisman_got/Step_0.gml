@@ -1,8 +1,9 @@
 var _delta_time = global.delta_time_factor;
 
 // A dash's hit-stop restores play when it ends, which would drop the freeze if
-// the talisman was collected mid-dash. The sequence keeps the world frozen.
-if((global.game_state == GameState.play) && ((phase == TalismanGotPhase.fade_to_white) || (phase == TalismanGotPhase.play))){
+// the talisman was collected mid-dash. The sequence keeps the world frozen until
+// it hands control back (exit_in_place) or the room transition replaces it.
+if(global.game_state == GameState.play){
 	game_state_set_target(GameState.cutscene);
 }
 
@@ -18,7 +19,9 @@ switch(phase){
 			video_set_volume(0);
 			video_opened = true;
 			video_started = false;
+			video_loop_reached = false;
 			video_seek_pending = false;
+			video_seek_time = 0;
 			phase = TalismanGotPhase.play;
 		}
 	break;
@@ -36,14 +39,30 @@ switch(phase){
 			var _video_position = video_get_position();
 			var _loop_trigger_ms = _video_duration - video_loop_margin_ms;
 			if(_video_duration > (TALISMAN_GOT_VIDEO_LOOP_MS + video_loop_margin_ms)){
+				if(!video_loop_reached){
+					video_loop_reached = (_video_position >= TALISMAN_GOT_VIDEO_LOOP_MS);
+				}
+
 				if(video_seek_pending){
-					if((_video_position >= 0) && (_video_position < (_loop_trigger_ms - 100))){
+					// The seek has landed once playback sits inside the loop again.
+					if((_video_position >= TALISMAN_GOT_VIDEO_WRAP_MS) && (_video_position < (_loop_trigger_ms - 100))){
 						video_seek_pending = false;
 					}
+					else{
+						video_seek_time += _delta_time;
+						if(video_seek_time >= TALISMAN_GOT_VIDEO_SEEK_RETRY_TIME){
+							video_seek_to(TALISMAN_GOT_VIDEO_LOOP_MS);
+							video_seek_time = 0;
+						}
+					}
 				}
-				else if(_video_position >= _loop_trigger_ms){
+				else if((_video_position >= _loop_trigger_ms)
+				|| (video_loop_reached && (_video_position < TALISMAN_GOT_VIDEO_WRAP_MS))){
+					// Seek before the end, or straight away if a hitch let the decoder
+					// wrap onto its white opening. Draw holds the cached frame meanwhile.
 					video_seek_to(TALISMAN_GOT_VIDEO_LOOP_MS);
 					video_seek_pending = true;
+					video_seek_time = 0;
 				}
 			}
 		}
@@ -62,25 +81,33 @@ switch(phase){
 				with(o_player){
 					player_input();
 					_continue = input_control_check_pressed(UserControl.jump)
+						|| input_control_check_pressed(UserControl.up)
 						|| input_control_check_pressed(UserControl.interact)
 						|| input_control_check_pressed(UserControl.attack)
 						|| input_control_check_pressed(UserControl.dash)
 						|| input_control_check_pressed(UserControl.float);
 				}
-				if(_continue || keyboard_check_pressed(vk_enter) || keyboard_check_pressed(vk_space)){
-					// Fade to black on the same timing as the fade to white.
+				if(_continue || keyboard_check_pressed(vk_enter) || keyboard_check_pressed(vk_space)
+				|| keyboard_check_pressed(vk_up) || mouse_check_button_pressed(mb_left)){
+					// Fade to black on the same timing as the fade to white. The gameplay
+					// transition waits for this fade before it leaves the room.
 					with(o_master) master_screen_fade_begin(screen_fade_alpha, 1, TALISMAN_GOT_FADE_TIME);
-					if(o_director.bonus_room_active && bonus_room_transition(o_director.bonus_room_origin)){
-						phase = TalismanGotPhase.exit_to_door;
-					}
-					else{
-						phase = TalismanGotPhase.exit_in_place;
-					}
+					phase = bonus_room_exit_to_origin()
+						? TalismanGotPhase.exit_to_door
+						: TalismanGotPhase.exit_in_place;
 				}
 			}
 		}
+		else if(phase == TalismanGotPhase.exit_to_door){
+			// The room change destroys this instance. If the transition gave up and
+			// stayed in this room, hand control back instead of holding the cutscene.
+			if(!o_master.gameplay_loading_active && (o_master.gameplay_loading_request == noone)){
+				phase = TalismanGotPhase.exit_in_place;
+			}
+		}
+
 		// Outside a bonus room there is no door to return to: resume where Winbo stands.
-		else if((phase == TalismanGotPhase.exit_in_place) && !o_master.screen_fade_active){
+		if((phase == TalismanGotPhase.exit_in_place) && !o_master.screen_fade_active){
 			game_state_set_target(GameState.play);
 			with(o_master) master_screen_fade_begin(screen_fade_alpha, 0, TALISMAN_GOT_FADE_TIME);
 			instance_destroy();

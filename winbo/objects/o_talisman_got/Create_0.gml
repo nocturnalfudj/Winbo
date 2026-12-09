@@ -13,8 +13,15 @@ enum TalismanGotPhase{
 #macro TALISMAN_GOT_FIRST_FRAME 17
 #macro TALISMAN_GOT_LOOP_START 112
 #macro TALISMAN_GOT_LOOP_END 193
-// The background loops from the end of its first sparkle set (frame 101) to its last frame.
+// The background loops from the end of its first sparkle set (frame 101, a keyframe) to its last frame.
 #macro TALISMAN_GOT_VIDEO_LOOP_MS (101 * 1000 / TALISMAN_GOT_FPS)
+// Frames 0-71 are pure white and 72-77 fade to the background. Once the loop has been reached, any position before
+// the loop point means the decoder wrapped onto that opening and must not be shown.
+#macro TALISMAN_GOT_VIDEO_WRAP_MS (TALISMAN_GOT_VIDEO_LOOP_MS - 100)
+// Re-issue a loop seek the decoder has not honoured after this long.
+#macro TALISMAN_GOT_VIDEO_SEEK_RETRY_TIME (SECOND * 1)
+// Average colour of the looping background, used only if the cached frame surface is lost.
+#macro TALISMAN_GOT_VIDEO_LOOP_COLOUR make_colour_rgb(112, 27, 142)
 #macro TALISMAN_GOT_VIDEO_PATH "video/talisman_got_bg.mp4"
 
 talisman_sprites = [
@@ -30,7 +37,11 @@ phase = TalismanGotPhase.fade_to_white;
 fade_time = 0;
 video_opened = false;
 video_started = false;
+video_loop_reached = false;
 video_seek_pending = false;
-video_loop_margin_ms = 200;
+video_seek_time = 0;
+video_loop_margin_ms = 300;
+// Last good background frame, redrawn whenever the decoder has no frame to give.
+video_cache_surface = -1;
 play_time = 0;
 video_chroma_sampler = shader_get_sampler_index(sh_video_yuv, "v_chroma");

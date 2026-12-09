@@ -21,6 +21,10 @@ reflection_alpha = 0.2;
 reflection_fade_depth = 128;
 
 //Texture
+// Sprite frame tiled as the liquid texture. A liquid can keep another frame
+// for the room editor, where instances draw their image_index.
+image_speed = 0;
+liquid_texture_frame = 0;
 texture_x = 0;
 texture_y = 0;
 texture_x_speed = 1;
@@ -107,7 +111,7 @@ liquid_tiles_draw = function(_alpha) {
 			// itself so that texel cannot stretch water past a wall or floor.
 			var _x0 = max(_tile_x, _left);
 			var _x1 = min(_tile_x + _tile_width, _right);
-			draw_sprite_part_ext(sprite_index, 0,
+			draw_sprite_part_ext(sprite_index, liquid_texture_frame,
 				(_x0 - _tile_x) * render_scale, (_y0 - _tile_y) * render_scale,
 				(_x1 - _x0) * render_scale, (_y1 - _y0) * render_scale,
 				_x0, _y0, _scale, _scale, c_white, _alpha);

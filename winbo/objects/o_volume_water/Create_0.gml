@@ -16,6 +16,9 @@ wave_edge_power = 0.5;
 wave_segment_px = 8;
 
 //Texture
+// Frame 0 is the translucent room-editor view, so props placed behind the
+// water stay visible while authoring. Frame 1 is the opaque water texture.
+liquid_texture_frame = 1;
 texture_x_speed = 0.25;
 texture_y_speed = -0.15;
 
