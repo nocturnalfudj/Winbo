@@ -125,7 +125,8 @@ function movement_transform_update_with_collision_direction(_delta_time, _use_tr
             var _new_x = _x_old + _hspd;
 
             // Check for collisions with collision_enable variables
-            var _collision_instance_list = ds_list_create();
+            var _collision_instance_list = global.collision_list_move;
+            ds_list_clear(_collision_instance_list);
             var _collision_count = instance_place_list(_new_x, _y_old, move_collision_object, _collision_instance_list, false);
             var _collision_detected = false;
 
@@ -193,7 +194,6 @@ function movement_transform_update_with_collision_direction(_delta_time, _use_tr
                 }
             }
 
-            ds_list_destroy(_collision_instance_list);
 
             if(!_collision_detected){
                 // No collision, move freely
@@ -293,7 +293,8 @@ function movement_transform_update_with_collision_direction(_delta_time, _use_tr
             var _new_y = _y_old + _vspd;
 
             // Check for collisions with collision_enable variables
-            var _collision_instance_list = ds_list_create();
+            var _collision_instance_list = global.collision_list_move;
+            ds_list_clear(_collision_instance_list);
             var _collision_count = instance_place_list(_x_old, _new_y, move_collision_object, _collision_instance_list, false);
             var _collision_detected = false;
 
@@ -327,7 +328,6 @@ function movement_transform_update_with_collision_direction(_delta_time, _use_tr
                 }
             }
 
-            ds_list_destroy(_collision_instance_list);
 
             if(!_collision_detected){
                 // No collision, move freely
@@ -669,7 +669,8 @@ function movement_ground_support_at(_x, _y, _distance, _step_from = noone){
     var _restore_x = x, _restore_y = y;
     x = _x;
     y = _y;
-    var _contacts = ds_list_create();
+    var _contacts = global.collision_list_support;
+    ds_list_clear(_contacts);
     var _count = instance_place_list(x, y + _distance, move_collision_object, _contacts, false);
     var _bottom = bbox_bottom;
     var _left = bbox_left;
@@ -710,6 +711,5 @@ function movement_ground_support_at(_x, _y, _distance, _step_from = noone){
         }
     }
 
-    ds_list_destroy(_contacts);
     return _support;
 }

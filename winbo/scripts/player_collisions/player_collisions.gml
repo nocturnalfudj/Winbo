@@ -2,16 +2,17 @@ function player_collisions(){
 	#region Collisions
 		#region Hazard
 			// Sea mines consume their own single contact and then leave an explosion.
-			var _mine_collisions = ds_list_create();
+			var _mine_collisions = global.collision_list_player_mines;
+			ds_list_clear(_mine_collisions);
 			var _mine_count = player_hurtbox_list(o_sea_mine, _mine_collisions);
 			for(var _mine_index = 0; _mine_index < _mine_count; _mine_index++){
 				var _mine = _mine_collisions[| _mine_index];
 				_mine.detonate(id);
 			}
-			ds_list_destroy(_mine_collisions);
 
 			// Check every overlap: an inactive spike must not hide another hazard.
-			var _hazard_collisions = ds_list_create();
+			var _hazard_collisions = global.collision_list_player_hazards;
+			ds_list_clear(_hazard_collisions);
 			var _hazard_count = player_hurtbox_list(o_hazard, _hazard_collisions);
 			for(var _hazard_index = 0; _hazard_index < _hazard_count; _hazard_index++){
 				with(_hazard_collisions[| _hazard_index]){
@@ -37,7 +38,6 @@ function player_collisions(){
 					}
 				}
 			}
-			ds_list_destroy(_hazard_collisions);
 		#endregion
 
 		#region Bullet
@@ -436,7 +436,8 @@ function player_mushroom_collisions_post_movement(_movement_start_x, _movement_s
 	// leave a lower mushroom recorded as the collision owner.
 	if((collision.y == 1) && (_spring_sweep_y > 0)){
 		var _resolved_surface_candidates;
-		_resolved_surface_candidates = ds_list_create();
+		_resolved_surface_candidates = global.collision_list_player_surfaces;
+		ds_list_clear(_resolved_surface_candidates);
 		collision_rectangle_list(
 			bbox_left,
 			bbox_bottom,
@@ -475,7 +476,6 @@ function player_mushroom_collisions_post_movement(_movement_start_x, _movement_s
 				_resolved_mushroom = _surface_is_mushroom ? _surface : noone;
 			}
 		}
-		ds_list_destroy(_resolved_surface_candidates);
 
 		if(_resolved_mushroom != noone){
 			player_mushroom_bounce(_resolved_mushroom);
@@ -490,7 +490,8 @@ function player_mushroom_collisions_post_movement(_movement_start_x, _movement_s
 	_previous_bottom = bbox_bottom - _spring_sweep_y;
 
 	var _mushroom_candidates;
-	_mushroom_candidates = ds_list_create();
+	_mushroom_candidates = global.collision_list_player_springs;
+	ds_list_clear(_mushroom_candidates);
 	collision_rectangle_list(
 		min(_previous_left, bbox_left),
 		min(_previous_top, bbox_top),
@@ -564,7 +565,6 @@ function player_mushroom_collisions_post_movement(_movement_start_x, _movement_s
 		}
 	}
 
-	ds_list_destroy(_mushroom_candidates);
 
 	if(_contact_type == 1){
 		player_mushroom_bounce(_contact_mushroom);

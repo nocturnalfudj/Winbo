@@ -9,9 +9,6 @@ function sldr_pfx_setting_active_main() {
 		with(o_pfx){
 			//Update PFX Setting Value
 			pfx_setting = _value_current;
-		
-			//Save Master Volume Value
-			pfx_save();
 		}
 	}
 }

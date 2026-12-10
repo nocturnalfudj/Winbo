@@ -49,6 +49,10 @@ var _clip_world_right = render_left + _clip_right / render_scale;
 var _clip_world_bottom = render_top + _clip_bottom / render_scale;
 // A crest far above the rectangle is flattened; nothing that steep reaches it.
 var _strip_top_min = render_clip_y - 256;
+var _mask_left = infinity;
+var _mask_top = infinity;
+var _mask_right = -infinity;
+var _mask_bottom = -infinity;
 surface_set_target(water_mask_surface);
 draw_clear_alpha(c_black, 0);
 for(var _ci = 0; _ci < array_length(liquid_body.cells); _ci++){
@@ -73,18 +77,32 @@ for(var _ci = 0; _ci < array_length(liquid_body.cells); _ci++){
 		draw_vertex_colour(_x_last, _strip_top_min, c_white, 1);
 		draw_vertex_colour(_x_last, _strip_bottom, c_white, 1);
 		draw_primitive_end();
+		_mask_left = min(_mask_left, _x_first);
+		_mask_right = max(_mask_right, _x_last);
+		_mask_top = min(_mask_top, _strip_top_min);
+		_mask_bottom = max(_mask_bottom, _strip_bottom);
 		continue;
 	}
+	var _strip_top = _strip_bottom;
 	for(var _i = _step_first; _i <= _step_last; _i++){
 		var _x = lerp(_cell.left, _cell.right, _i / _steps);
 		var _y = liquid_surface_height(_surface, _x);
-		draw_vertex_colour((_x - render_left) * render_scale,
-			clamp((_y - render_top) * render_scale, _strip_top_min, _strip_bottom), c_white, 1);
+		var _vertex_y = clamp((_y - render_top) * render_scale, _strip_top_min, _strip_bottom);
+		_strip_top = min(_strip_top, _vertex_y);
+		draw_vertex_colour((_x - render_left) * render_scale, _vertex_y, c_white, 1);
 		draw_vertex_colour((_x - render_left) * render_scale, _strip_bottom, c_white, 1);
 	}
 	draw_primitive_end();
+	_mask_left = min(_mask_left, (lerp(_cell.left, _cell.right, _step_first / _steps) - render_left) * render_scale);
+	_mask_right = max(_mask_right, (lerp(_cell.left, _cell.right, _step_last / _steps) - render_left) * render_scale);
+	_mask_top = min(_mask_top, _strip_top);
+	_mask_bottom = max(_mask_bottom, _strip_bottom);
 }
 surface_reset_target();
+mask_bounds_left = _mask_left;
+mask_bounds_top = _mask_top;
+mask_bounds_right = _mask_right;
+mask_bounds_bottom = _mask_bottom;
 
 // The texture sits under the scene; Draw captures it with everything behind the water.
 liquid_tiles_draw(1);

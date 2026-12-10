@@ -4,6 +4,7 @@ event_inherited();
 #region Level Action
 	level_id = "";
 	action_type = "start";
+	next_room_override = noone;	// Presence exit target for "start" (noone = registered next level)
 #endregion
 
 #region Dimensions

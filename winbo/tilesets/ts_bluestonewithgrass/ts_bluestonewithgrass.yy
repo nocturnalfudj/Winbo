@@ -39,8 +39,8 @@
   },
   "spriteNoExport":false,
   "textureGroupId":{
-    "name":"presence",
-    "path":"texturegroups/presence",
+    "name":"game",
+    "path":"texturegroups/game",
   },
   "tileAnimationFrames":[],
   "tileAnimationSpeed":15.0,

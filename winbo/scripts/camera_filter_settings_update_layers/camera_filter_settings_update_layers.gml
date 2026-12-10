@@ -1,5 +1,9 @@
 /// @function camera_filter_settings_update_layers
 /// @summary Apply camera filter settings to their respective layer effects.
+/// @description Brightness, contrast and saturation leave every pixel unchanged at 1,
+///   so their full-screen passes are switched off at that value and back on as soon
+///   as the setting moves. The vignette blends into the corners even at 0, so it
+///   always runs.
 /// @param _override_previous_comparison Force update even if value unchanged.
 /// @returns {void} No return value.
 function camera_filter_settings_update_layers(_override_previous_comparison){
@@ -15,6 +19,7 @@ function camera_filter_settings_update_layers(_override_previous_comparison){
 			filter_setting_previous[_filter] = _value;
 			_layer_fx = layer_get_fx("lyr_filter_brightness");
 			fx_set_parameter(_layer_fx,"g_ContrastBrightness",_value);
+			layer_enable_fx("lyr_filter_brightness", _value != 1);
 		}
 		
 		_filter = CameraFilter.contrast;
@@ -24,6 +29,7 @@ function camera_filter_settings_update_layers(_override_previous_comparison){
 			filter_setting_previous[_filter] = _value;
 			_layer_fx = layer_get_fx("lyr_filter_contrast");
 			fx_set_parameter(_layer_fx,"g_ContrastIntensity",_value);
+			layer_enable_fx("lyr_filter_contrast", _value != 1);
 		}
 		
 		_filter = CameraFilter.saturation;
@@ -33,6 +39,7 @@ function camera_filter_settings_update_layers(_override_previous_comparison){
 			filter_setting_previous[_filter] = _value;
 			_layer_fx = layer_get_fx("lyr_filter_saturation");
 			fx_set_parameter(_layer_fx,"g_HueSaturation",_value);
+			layer_enable_fx("lyr_filter_saturation", _value != 1);
 		}
 		
 		//_filter = CameraFilter.noise_additional;

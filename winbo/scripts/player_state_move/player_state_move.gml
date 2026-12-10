@@ -1719,7 +1719,8 @@ function player_jump_float_active(){
 
 /// Query support below the feet, excluding side walls and a dropped platform.
 function player_ground_within(_distance){
-	var _contacts = ds_list_create();
+	var _contacts = global.collision_list_player_ground;
+	ds_list_clear(_contacts);
 	var _count = collision_rectangle_list(bbox_left, bbox_bottom, bbox_right, bbox_bottom + _distance,
 		move_collision_object, false, true, _contacts, false);
 	var _supported = false;
@@ -1731,7 +1732,6 @@ function player_ground_within(_distance){
 			break;
 		}
 	}
-	ds_list_destroy(_contacts);
 	return _supported;
 }
 

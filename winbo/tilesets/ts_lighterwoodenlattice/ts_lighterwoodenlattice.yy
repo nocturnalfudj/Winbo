@@ -25,8 +25,8 @@
   },
   "spriteNoExport":false,
   "textureGroupId":{
-    "name":"Default",
-    "path":"texturegroups/Default",
+    "name":"level_2",
+    "path":"texturegroups/level_2",
   },
   "tileAnimationFrames":[],
   "tileAnimationSpeed":15.0,

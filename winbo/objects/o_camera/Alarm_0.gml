@@ -24,5 +24,8 @@ else{
 		camera_apply_resolution_intended_width(_width,_height);
 }
 
+//Release VFX surfaces held at the previous resolution; each is recreated at the new size on next use
+camera_vfx_surfaces_free();
+
 if(global.game_state == GameState.boot)
 	o_master.boot_finished_camera = true;

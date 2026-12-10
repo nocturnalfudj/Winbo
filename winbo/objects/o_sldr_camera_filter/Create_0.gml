@@ -49,4 +49,5 @@ filter_setting = CameraFilter.contrast;
 	state_script[UIState.create][UIStateStage.main] = sldr_camera_filter_create_main;
 
 	state_script[UIState.active][UIStateStage.main] = sldr_camera_filter_active_main;
+	state_script[UIState.down][UIStateStage.stop] = sldr_camera_filter_down_stop;
 #endregion

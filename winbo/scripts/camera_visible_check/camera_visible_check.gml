@@ -4,14 +4,12 @@
 /// @param buff_h Optional vertical buffer around the camera view.
 /// @returns {bool} True if the instance is currently visible.
 function camera_visible_check(_buff_w,_buff_h) {
+	// Mirrored by camera_center_end_update whenever o_camera's view bounds change.
 	var _x1,_x2,_y1,_y2;
-	with(o_camera){
-		_x1 = start_x;
-		_y1 = start_y;
-	
-		_x2 = end_x;
-		_y2 = end_y;
-	}
+	_x1 = global.camera_start_x;
+	_y1 = global.camera_start_y;
+	_x2 = global.camera_end_x;
+	_y2 = global.camera_end_y;
 
 	// Guard against NaN camera bounds (safety net for rendering)
 	if (is_nan(_x1) || is_nan(_y1) || is_nan(_x2) || is_nan(_y2)) {

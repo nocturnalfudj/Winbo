@@ -1,4 +1,6 @@
-if(level_space_id == noone){
+if(!level_space_resolved){
+	level_space_resolved = true;
+	
 	//Space ID
 	var _space_id;
 	_space_id = noone;

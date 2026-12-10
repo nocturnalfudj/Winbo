@@ -10,6 +10,8 @@
 		spr_underwater_foliage_b2
 	];
 	foliage = [];
+	// Scaled frames since Room Start; a plant's phase is phase + rate * clock.
+	foliage_clock = 0;
 	// Tip travel as a share of the plant's height.
 	foliage_sway_fraction = 0.035;
 #endregion
@@ -110,7 +112,8 @@ underwater_foliage_draw_visible = function(){
 };
 
 underwater_foliage_draw = function(_plant) {
-	var _tip = _plant.sway * (sin(_plant.phase) + 0.3 * sin(2.1 * _plant.phase + 1));
+	var _phase = _plant.phase + _plant.rate * foliage_clock;
+	var _tip = _plant.sway * (sin(_phase) + 0.3 * sin(2.1 * _phase + 1));
 	var _shear = -_tip / _plant.height;
 	var _local = matrix_build_identity();
 	_local[0] = _plant.xscale * _plant.rot_cos;

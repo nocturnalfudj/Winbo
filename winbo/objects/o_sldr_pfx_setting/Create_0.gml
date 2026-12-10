@@ -63,4 +63,5 @@ event_inherited();
 	state_script[UIState.create][UIStateStage.main] = ui_tab_settings_display_create_main_scroll;
 
 	state_script[UIState.active][UIStateStage.main] =  sldr_pfx_setting_active_main;
+	state_script[UIState.down][UIStateStage.stop] =  sldr_pfx_setting_down_stop;
 #endregion

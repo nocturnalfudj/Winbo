@@ -27,6 +27,6 @@ function btn_level_action_active_main() {
 		if (global.game_state == GameState.pause) {
 			game_unpause();
 		}
-		level_select_start(level_id);
+		level_select_start(level_id, next_room_override);
 	}
 }

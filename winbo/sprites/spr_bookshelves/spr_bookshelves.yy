@@ -92,8 +92,8 @@
   "swatchColours":null,
   "swfPrecision":0.5,
   "textureGroupId":{
-    "name":"bonus",
-    "path":"texturegroups/bonus",
+    "name":"UNUSED",
+    "path":"texturegroups/UNUSED",
   },
   "type":0,
   "VTile":false,

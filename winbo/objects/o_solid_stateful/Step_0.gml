@@ -1,3 +1,7 @@
+//Idle solids (every static platform) have nothing to update.
+if(state == SolidState.idle)
+	exit;
+
 //Game State Switch
 switch(global.game_state){
 	case GameState.play:

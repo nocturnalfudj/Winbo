@@ -1,4 +1,5 @@
 defeated_enemy_placements = [];
+room_draw_suspended = false;
 
 if(room != r_intro && room != r_loading_app){
 	depth = 100000;

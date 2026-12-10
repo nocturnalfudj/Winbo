@@ -62,6 +62,12 @@ render_clip_x = 0;
 render_clip_y = 0;
 render_clip_w = 0;
 render_clip_h = 0;
+// Surface-pixel bounds of everything Draw Begin wrote into the wave mask this frame.
+// Outside them the mask is transparent, so texture tiles there add nothing.
+mask_bounds_left = 0;
+mask_bounds_top = 0;
+mask_bounds_right = 0;
+mask_bounds_bottom = 0;
 
 // One owner for the existing volatile GPU surface checks. A zero size releases
 // the surface; Draw Begin updates both surfaces before either draw pass uses them.
@@ -99,14 +105,25 @@ liquid_tiles_draw = function(_alpha) {
 	var _bottom = _top + render_clip_h * _scale;
 	var _tile_left = _origin_x + floor((_left - _origin_x) / _tile_width) * _tile_width;
 	var _tile_top = _origin_y + floor((_top - _origin_y) / _tile_height) * _tile_height;
+	// A tile wholly outside the mask's drawn bounds is multiplied to zero alpha by
+	// the shader, so it is skipped. Tiles that are drawn keep the crop above, so
+	// the result is unchanged. The pad covers a filtered mask sample one texel out.
+	var _mask_pad = 2;
+	var _mask_left = render_left + (mask_bounds_left - _mask_pad) * _scale;
+	var _mask_top = render_top + (mask_bounds_top - _mask_pad) * _scale;
+	var _mask_right = render_left + (mask_bounds_right + _mask_pad) * _scale;
+	var _mask_bottom = render_top + (mask_bounds_bottom + _mask_pad) * _scale;
+	if(mask_bounds_right <= mask_bounds_left || mask_bounds_bottom <= mask_bounds_top) return;
 	shader_set(sh_liquid_mask_tile);
 	texture_set_stage(mask_tile_sampler_mask, surface_get_texture(water_mask_surface));
 	shader_set_uniform_f(mask_tile_uniform_frame, render_left, render_top,
 		render_scale / cached_surf_w, render_scale / cached_surf_h);
 	for(var _tile_y = _tile_top; _tile_y < _bottom; _tile_y += _tile_height){
+		if(_tile_y + _tile_height <= _mask_top || _tile_y >= _mask_bottom) continue;
 		var _y0 = max(_tile_y, _top);
 		var _y1 = min(_tile_y + _tile_height, _bottom);
 		for(var _tile_x = _tile_left; _tile_x < _right; _tile_x += _tile_width){
+			if(_tile_x + _tile_width <= _mask_left || _tile_x >= _mask_right) continue;
 			// Outside the mask its edge texel can still be opaque. Crop the tile
 			// itself so that texel cannot stretch water past a wall or floor.
 			var _x0 = max(_tile_x, _left);
@@ -134,9 +151,15 @@ liquid_scene_capture = function() {
 	var _copy_width = min(cached_surf_w - _destination_x, surface_get_width(application_surface) - _copy_x);
 	var _copy_height = min(cached_surf_h - _destination_y, surface_get_height(application_surface) - _copy_y);
 
-	surface_set_target(underwater_surface);
-	draw_clear_alpha(c_black, 0);
-	surface_reset_target();
+	// A copy that fills the whole surface replaces every pixel, alpha included,
+	// so the clear is only needed when part of the surface stays uncovered.
+	var _copy_covers_surface = _destination_x == 0 && _destination_y == 0
+		&& _copy_width == cached_surf_w && _copy_height == cached_surf_h;
+	if (!_copy_covers_surface) {
+		surface_set_target(underwater_surface);
+		draw_clear_alpha(c_black, 0);
+		surface_reset_target();
+	}
 	if (_copy_width > 0 && _copy_height > 0) {
 		surface_copy_part(underwater_surface, _destination_x, _destination_y,
 			application_surface, _copy_x, _copy_y, _copy_width, _copy_height);

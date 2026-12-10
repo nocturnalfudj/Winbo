@@ -33,7 +33,7 @@ function level_select_init() {
 			LEVEL_SELECT_TRANSITION_VIA_PRESENCE_HUB,
 			false,
 			Environment.tutorial_environment,
-			["game","tutorial"]
+			["game","tutorial","bayhorn","presence_cave"]
 		);
 		level_select_register(
 			"presence",
@@ -57,7 +57,7 @@ function level_select_init() {
 			LEVEL_SELECT_TRANSITION_VIA_PRESENCE_HUB,
 			false,
 			Environment.level_1_environment,
-			["game","level_1","bayhorn","enemies"]
+			["game","level_1","bayhorn","enemies","presence_cave"]
 		);
 		level_select_register(
 			"level_1",
@@ -68,7 +68,7 @@ function level_select_init() {
 			LEVEL_SELECT_TRANSITION_VIA_PRESENCE_HUB,
 			false,
 			Environment.level_2_environment,
-			["game","level_2","enemies"]
+			["game","level_2","enemies","bayhorn"]
 		);
 		level_select_register(
 			"asset_test",
@@ -79,7 +79,7 @@ function level_select_init() {
 			LEVEL_SELECT_TRANSITION_DIRECT,
 			true,
 			Environment.level_1_environment,
-			["game","level_1","level_2","bonus","presence","bayhorn","presence_dialogue","enemies"]
+			["game","level_1","level_2","bonus","presence","bayhorn","presence_dialogue","enemies","presence_cave"]
 		);
 	
 	// Bonus rooms are selectable from menus but kept off the main progression chain.

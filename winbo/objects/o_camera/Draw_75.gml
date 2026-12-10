@@ -119,9 +119,7 @@
 					
 			//Check if GIF Surface Exists
 			//If Not Then Create it
-			if(!surface_exists(gif_surface)){
-				gif_surface = surface_create(gif_width,gif_height);
-			}
+			gif_surface = camera_surface_fit(gif_surface, gif_width, gif_height);
 					
 			//Set Target Surface to GIF Surface
 			//And Clear it

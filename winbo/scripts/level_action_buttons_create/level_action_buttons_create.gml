@@ -65,6 +65,24 @@ function level_action_buttons_create(_y_start, _layer, _create_script, _anchor_c
 			#endregion
 			
 			_y += _y_spacing;
+			
+			#region Presence Room 2 Start Button
+				// The presence hub plays its Level 2 dialogue and unlocks the Dive Spring
+				// when it exits to Level 2, so this opens Presence Room 2 directly.
+				if (_level_data.level_room == r_game_level_presence) {
+					_btn = instance_create_layer(_col_spacing, _y, _layer, o_txt_btn_level_action);
+					with (_btn) {
+						transform_parent_anchor_child_id = _anchor_child;
+						state_script[UIState.create][UIStateStage.main] = _create_script;
+						level_id = _id;
+						action_type = "start";
+						next_room_override = r_game_level_2;
+						text_string = "START: PRESENCE ROOM 2 (L1 -> L2)";
+					}
+					
+					_y += _y_spacing;
+				}
+			#endregion
 		}
 	#endregion
 }

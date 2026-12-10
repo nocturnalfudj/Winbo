@@ -41,6 +41,13 @@ transform_system_new_transform_child();
 	
 	surface_redraw = false;
 	window_surface_redraw_set(2);
+	
+	// The GUI surface covers only the window's on-screen rectangle, snapped out to
+	// whole GUI pixels. This camera maps that rectangle onto it so elements still
+	// draw at their GUI coordinates, offset by whole pixels only.
+	surface_origin_x = 0;
+	surface_origin_y = 0;
+	surface_camera = camera_create();
 #endregion
 
 #region Scroll

@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"camera_vfx_surfaces_free",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"camera_vfx_surfaces_free",
+  "parent":{
+    "name":"Scripts",
+    "path":"folders/Control/Camera/Scripts.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

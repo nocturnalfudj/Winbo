@@ -86,19 +86,15 @@ function director_environment_data_setup(){
 			_environment_name,
 			_environment_tile,
 			_environment_foreground,
-			[
-				{mode: "normal", sprite: spr_bg_forest_layer_5, parallax_x: 1.0, parallax_y: 1.0, offset_y: -2000, repeat_x: true, clamp_top: true, clamp_bottom: true},
-				{mode: "normal", sprite: spr_bg_forest_layer_4, parallax_x: 0.9, parallax_y: 0.9, offset_y: -2000, repeat_x: true, clamp_top: true, clamp_bottom: false},
-				{mode: "normal", sprite: spr_bg_forest_layer_3, parallax_x: 0.8, parallax_y: 0.8, offset_y: -2000, repeat_x: true, clamp_top: true, clamp_bottom: false},
-				{mode: "normal", sprite: spr_bg_forest_layer_2, parallax_x: 0.7, parallax_y: 0.7, offset_y: -2000, repeat_x: true, clamp_top: true, clamp_bottom: false},
-				{mode: "normal", sprite: spr_bg_forest_layer_1, parallax_x: 0.6, parallax_y: 0.6, offset_y: -2000, repeat_x: true, clamp_top: true, clamp_bottom: false},
-				{mode: "normal", sprite: spr_bg_forest_layer_0, parallax_x: 0.5, parallax_y: 0.5, offset_y: -2000, repeat_x: true, clamp_top: true, clamp_bottom: false}
-			],
+			// Only unregistered rooms resolve here (the menu room draws its own
+			// shader background), so the fallback draws no parallax art and
+			// never pulls a level's texture group into memory.
+			[],
 			[]
 		);
 		with(environment[_environment]){
 			//Texture Group
-			texture_group = "level_1";
+			texture_group = "";
 			parallax_anchor_bottom_y = undefined;
 		}
 		_apply_default_vfx(environment[_environment]);

@@ -22,6 +22,20 @@ if(!IS_BROWSER)
 //Randomise Seed
 randomise();
 
+#region Collision Scratch Lists
+	// Reused by the per-frame collision queries instead of a create/destroy
+	// per call. One list per call site, so a query nested inside another
+	// site's loop never clears a list still being read. Each site clears its
+	// list before querying. Destroyed in CleanUp.
+	global.collision_list_move = ds_list_create();
+	global.collision_list_support = ds_list_create();
+	global.collision_list_player_mines = ds_list_create();
+	global.collision_list_player_hazards = ds_list_create();
+	global.collision_list_player_surfaces = ds_list_create();
+	global.collision_list_player_springs = ds_list_create();
+	global.collision_list_player_ground = ds_list_create();
+#endregion
+
 #region Dev
 	dev_mode = false;
 	debug_overlay_enable = false;
@@ -139,6 +153,7 @@ randomise();
 				transition_in,
 				resolve_target,
 				teardown_current_room,
+				unload_previous_assets,
 				load_assets,
 				goto_target_room,
 				wait_target_room,
@@ -147,7 +162,6 @@ randomise();
 				wait_for_player,
 				wait_for_camera,
 				finalize_target_room,
-				unload_previous_assets,
 				garbage_collect,
 				transition_out,
 			

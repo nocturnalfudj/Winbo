@@ -16,9 +16,6 @@ function sldr_camera_filter_active_main() {
 			camera_filter_settings_update_layers();
 			
 			vignette_noise_shader_update = true;
-			
-			//Save
-			camera_save_filters();
 		}
 	}
 }

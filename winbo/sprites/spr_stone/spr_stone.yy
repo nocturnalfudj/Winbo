@@ -92,8 +92,8 @@
   "swatchColours":null,
   "swfPrecision":0.5,
   "textureGroupId":{
-    "name":"presence",
-    "path":"texturegroups/presence",
+    "name":"UNUSED",
+    "path":"texturegroups/UNUSED",
   },
   "type":0,
   "VTile":false,

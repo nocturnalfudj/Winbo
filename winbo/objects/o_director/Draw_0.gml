@@ -36,6 +36,11 @@ if(o_master.debug_navigation_grid_enable){
 
 }
 
+//Outgoing room is hidden while its texture groups unload (director_room_draw_suspend)
+if(room_draw_suspended){
+	exit;
+}
+
 #region Depth Grid
 	draw_set_halign(fa_middle);
 	draw_set_valign(fa_center);
@@ -43,23 +48,30 @@ if(o_master.debug_navigation_grid_enable){
 	
 	var _instance;
 	
-	for(var _i=0;_i<DepthObjectLayer.SIZE;_i++){
-		depth_grid_draw_event_state = 0;
-		for(var _j=0;_j<depth_grid_height[_i];_j++){
-			_instance = depth_grid[_i][# DepthGrid.instance,_j];
-		
-			with(_instance){
-				event_perform(ev_draw,0);
+	//Grid is only built while o_depth_object instances exist (End Step)
+	if(depth_grid_active){
+		for(var _i=0;_i<DepthObjectLayer.SIZE;_i++){
+			depth_grid_draw_event_state = 0;
+			for(var _j=0;_j<depth_grid_height[_i];_j++){
+				_instance = depth_grid[_i][# DepthGrid.instance,_j];
+			
+				with(_instance){
+					event_perform(ev_draw,0);
+				}
+			}
+			depth_grid_draw_event_state = 1;
+			for(var _j=0;_j<depth_grid_height[_i];_j++){
+				_instance = depth_grid[_i][# DepthGrid.instance,_j];
+			
+				with(_instance){
+					event_perform(ev_draw,0);
+				}
 			}
 		}
+	}
+	else{
+		//Same end state the passes leave: objects that check it in their own Draw rely on it
 		depth_grid_draw_event_state = 1;
-		for(var _j=0;_j<depth_grid_height[_i];_j++){
-			_instance = depth_grid[_i][# DepthGrid.instance,_j];
-		
-			with(_instance){
-				event_perform(ev_draw,0);
-			}
-		}
 	}
 	#endregion
 	

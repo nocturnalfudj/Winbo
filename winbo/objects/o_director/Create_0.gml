@@ -181,6 +181,7 @@
 	}
 	
 	depth_grid_draw_event_state = 0;
+	depth_grid_active = false;
 #endregion
 
 #region Resource
@@ -250,6 +251,10 @@ status_effect_system_data_setup();
 	
 	// Flag to prevent life deduction during level transitions
 	level_transitioning = false;
+
+	// Set while a transition holds the screen black and the outgoing room's
+	// texture groups are being unloaded (see director_room_draw_suspend).
+	room_draw_suspended = false;
 
 	// Dive Spring is locked until Presence Room 2 (between Level 1 and Level 2)
 	dive_spring_unlocked = false;

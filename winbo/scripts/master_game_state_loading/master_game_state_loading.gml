@@ -173,6 +173,54 @@ function master_game_state_loading() {
 		
 		case GameplayLoadingPhase.teardown_current_room:
 			if(_phase_script_run(_request.teardown_script, _request, "teardown_current_room")){
+				gameplay_loading_phase = GameplayLoadingPhase.unload_previous_assets;
+			}
+		break;
+		
+		case GameplayLoadingPhase.unload_previous_assets:
+			// Runs while the screen is black, before the target room's groups load,
+			// so the outgoing and incoming rooms never hold their textures together.
+			var _unload_groups;
+			_unload_groups = [];
+			for(var _i = 0; _i < array_length(gameplay_loading_groups_current); _i++){
+				var _loaded_group;
+				_loaded_group = gameplay_loading_groups_current[_i];
+				
+				var _keep_group;
+				_keep_group = false;
+				for(var _j = 0; _j < array_length(_request.load_groups); _j++){
+					if(_request.load_groups[_j] == _loaded_group){
+						_keep_group = true;
+						break;
+					}
+				}
+				
+				if(!_keep_group){
+					array_push(_unload_groups, _loaded_group);
+				}
+			}
+			
+			// The outgoing room keeps drawing until the room change; stop it drawing so
+			// it cannot demand-load the groups released here straight back.
+			if(array_length(_unload_groups) > 0 && room != _request.target_room && !o_director.room_draw_suspended){
+				director_room_draw_suspend();
+			}
+			
+			var _finished_unloading;
+			_finished_unloading = true;
+			for(var _i = 0; _i < array_length(_unload_groups); _i++){
+				_finished_unloading = texturegroup_unload_ags(_unload_groups[_i], _finished_unloading);
+			}
+			
+			if(_finished_unloading){
+				var _kept_groups;
+				_kept_groups = [];
+				for(var _i = 0; _i < array_length(gameplay_loading_groups_current); _i++){
+					if(!array_contains(_unload_groups, gameplay_loading_groups_current[_i])){
+						array_push(_kept_groups, gameplay_loading_groups_current[_i]);
+					}
+				}
+				gameplay_loading_groups_current = _kept_groups;
 				gameplay_loading_phase = GameplayLoadingPhase.load_assets;
 			}
 		break;
@@ -185,6 +233,7 @@ function master_game_state_loading() {
 			}
 			
 			if(_finished_loading){
+				gameplay_loading_groups_current = _copy_groups(_request.load_groups);
 				gameplay_loading_phase = GameplayLoadingPhase.goto_target_room;
 			}
 		break;
@@ -237,34 +286,6 @@ function master_game_state_loading() {
 
 		case GameplayLoadingPhase.finalize_target_room:
 			if(_phase_script_run(_request.finalize_script, _request, "finalize_target_room")){
-				gameplay_loading_phase = GameplayLoadingPhase.unload_previous_assets;
-			}
-		break;
-		
-		case GameplayLoadingPhase.unload_previous_assets:
-			var _finished_unloading;
-			_finished_unloading = true;
-			
-			for(var _i = 0; _i < array_length(gameplay_loading_groups_current); _i++){
-				var _loaded_group;
-				_loaded_group = gameplay_loading_groups_current[_i];
-				
-				var _keep_group;
-				_keep_group = false;
-				for(var _j = 0; _j < array_length(_request.load_groups); _j++){
-					if(_request.load_groups[_j] == _loaded_group){
-						_keep_group = true;
-						break;
-					}
-				}
-				
-				if(!_keep_group){
-					_finished_unloading = texturegroup_unload_ags(_loaded_group, _finished_unloading);
-				}
-			}
-			
-			if(_finished_unloading){
-				gameplay_loading_groups_current = _copy_groups(_request.load_groups);
 				gameplay_loading_phase = GameplayLoadingPhase.garbage_collect;
 			}
 		break;

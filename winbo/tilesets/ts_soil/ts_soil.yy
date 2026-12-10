@@ -28,8 +28,8 @@
   },
   "spriteNoExport":false,
   "textureGroupId":{
-    "name":"Default",
-    "path":"texturegroups/Default",
+    "name":"UNUSED",
+    "path":"texturegroups/UNUSED",
   },
   "tileAnimationFrames":[],
   "tileAnimationSpeed":15.0,

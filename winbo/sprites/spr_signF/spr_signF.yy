@@ -81,8 +81,8 @@
   "swatchColours":null,
   "swfPrecision":0.5,
   "textureGroupId":{
-    "name":"Default",
-    "path":"texturegroups/Default",
+    "name":"level_2",
+    "path":"texturegroups/level_2",
   },
   "type":0,
   "VTile":false,

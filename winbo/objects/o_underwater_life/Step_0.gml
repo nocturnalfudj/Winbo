@@ -5,10 +5,9 @@ var _view_top = camera_get_view_y(_camera);
 var _view_right = _view_left + camera_get_view_width(_camera);
 var _view_bottom = _view_top + camera_get_view_height(_camera);
 
-for(var _i = 0; _i < array_length(foliage); _i++){
-	var _plant = foliage[_i];
-	_plant.phase += _plant.rate * _dt;
-}
+// Plants advance at a constant rate, so one shared clock replaces a per-plant
+// update; only plants in view evaluate their phase when drawn.
+foliage_clock += _dt;
 
 var _active_left = _view_left - fish_active_margin;
 var _active_top = _view_top - fish_active_margin;

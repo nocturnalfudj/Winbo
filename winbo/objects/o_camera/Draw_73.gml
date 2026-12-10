@@ -12,19 +12,12 @@
 				_surface_width_scaled = floor(_surface_width*_lighting_scale);
 				_surface_height_scaled = floor(_surface_height*_lighting_scale);
 			
-				if(!surface_exists(lighting_bloom_surface)){
-					lighting_bloom_surface = surface_create(_surface_width, _surface_height);
-				}
-		
-				if(!surface_exists(lighting_lights_surface)){
-					lighting_lights_surface = surface_create(_surface_width_scaled,_surface_height_scaled);
-					lighting_lights_surface_texture = surface_get_texture(lighting_lights_surface);
-				}
-				
-				if(!surface_exists(lighting_darkness_surface)){
-					lighting_darkness_surface = surface_create(_surface_width_scaled,_surface_height_scaled);
-					lighting_darkness_surface_texture = surface_get_texture(lighting_darkness_surface);
-				}
+				//Follow the application surface size (resolution and window changes)
+				lighting_bloom_surface = camera_surface_fit(lighting_bloom_surface, _surface_width, _surface_height);
+				lighting_lights_surface = camera_surface_fit(lighting_lights_surface, _surface_width_scaled, _surface_height_scaled);
+				lighting_lights_surface_texture = surface_get_texture(lighting_lights_surface);
+				lighting_darkness_surface = camera_surface_fit(lighting_darkness_surface, _surface_width_scaled, _surface_height_scaled);
+				lighting_darkness_surface_texture = surface_get_texture(lighting_darkness_surface);
 			#endregion
 			
 			#region Bloom Surface

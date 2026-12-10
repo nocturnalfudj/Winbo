@@ -92,8 +92,8 @@
   "swatchColours":null,
   "swfPrecision":0.5,
   "textureGroupId":{
-    "name":"game",
-    "path":"texturegroups/game",
+    "name":"UNUSED",
+    "path":"texturegroups/UNUSED",
   },
   "type":0,
   "VTile":false,

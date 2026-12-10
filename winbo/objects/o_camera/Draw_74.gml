@@ -11,13 +11,7 @@ gpu_set_blendenable(false);
 		if(_glitch_magnitude > 0){
 		
 			#region Ensure Glitch Surfaces Exist
-				if(!surface_exists(glitch_surface)){
-					var _surface_width,_surface_height;
-					_surface_width = surface_get_width(application_surface);
-					_surface_height = surface_get_height(application_surface);
-		
-					glitch_surface = surface_create(_surface_width,_surface_height);
-				}
+				glitch_surface = camera_surface_fit(glitch_surface, surface_get_width(application_surface), surface_get_height(application_surface));
 			#endregion
 	
 			#region Glitch Shader
@@ -113,9 +107,7 @@ gpu_set_blendenable(_scene_blend_enabled);
 		_width = resolution[resolution_slot_current][RES_W];
 		_height = resolution[resolution_slot_current][RES_H];
 			
-		if(!surface_exists(gui_surface)){
-			gui_surface = surface_create(_width,_height);
-		}
+		gui_surface = camera_surface_fit(gui_surface, _width, _height);
 		
 		surface_set_target(gui_surface);
 		draw_clear_alpha(c_black,0);

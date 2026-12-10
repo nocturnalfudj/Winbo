@@ -1,3 +1,8 @@
+//Outgoing room is hidden while its texture groups unload (director_room_draw_suspend)
+if(room_draw_suspended){
+	exit;
+}
+
 //Background
 var _camera_x, _camera_y, _camera_width, _camera_height;
 with(o_camera){
