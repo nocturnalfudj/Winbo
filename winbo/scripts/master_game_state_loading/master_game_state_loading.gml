@@ -242,6 +242,11 @@ function master_game_state_loading() {
 			if(room != _request.target_room){
 				room_goto(_request.target_room);
 			}
+			else if (_request.reset_level_stats) {
+				// Start Over must recreate the authored room, including doors,
+				// enemies and checkpoints, even when the target is unchanged.
+				room_restart();
+			}
 			gameplay_loading_phase = GameplayLoadingPhase.wait_target_room;
 		break;
 		

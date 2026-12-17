@@ -20,7 +20,10 @@ if(!gui && camera_visible){
 	}
 	
 	//Key
-	if((key_sprite!=noone) && (key_draw_enable)){
+	if(key_draw_enable && interaction != noone && interaction.control == UserControl.interact){
+		win_prompt_badge(6,_x,_y,80*abs(_scale_x),_alpha);
+	}
+	else if((key_sprite!=noone) && (key_draw_enable)){
 		var _sprite_scale;
 		_sprite_scale = 0.8;
 		draw_sprite_ext_ags(key_sprite,0,_x,_y,_scale_x*_sprite_scale,_scale_y*_sprite_scale,_angle,_colour,_alpha);

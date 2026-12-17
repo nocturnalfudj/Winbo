@@ -269,6 +269,7 @@ status_effect_system_data_setup();
 #region Bonus Room System
 	// Tracks the main level room before entering a bonus room (for return transitions)
 	bonus_room_origin = noone;
+	bonus_parent_state = undefined;
 	
 	// Flag indicating player is currently in a bonus room
 	bonus_room_active = false;
@@ -319,19 +320,4 @@ status_effect_system_data_setup();
 	#macro MENU_BG_ACCENT_SECONDARY_B 0.25
 #endregion
 
-#region Save & Load
-	#macro SAVE_FILE_DIRECTOR "director.save"
-	//save_map = ds_map_secure_load(SAVE_FILE_DIRECTOR);
-	save_map = load_json(SAVE_FILE_DIRECTOR);
-	
-	bad_load = false;
-	bad_load_string = "Director BAD LOAD: ";
-	
-	if(save_map == -1 || SAVE_REFRESH || SAVE_REFRESH_PLAYER){
-		save_map = ds_map_create();
-		//director_save();
-	}
-	else{
-		//director_load();
-	}
-#endregion
+win_files_init();

@@ -28,6 +28,7 @@ function bonus_room_transition(_target_room) {
 	
 	// If we're NOT currently in a bonus room, store origin
 	if (!_was_bonus_room_active) {
+		bonus_parent_capture();
 		// Store current room as origin (for return trip)
 		o_director.bonus_room_origin = room;
 		o_director.bonus_room_active = true;
@@ -58,6 +59,41 @@ function bonus_room_transition(_target_room) {
 	
 	// DO NOT reset level timer (bonus room is part of the level)
 	return true;
+}
+
+/// Keep the current attempt intact while the nonpersistent parent room is
+/// unloaded. Room instance IDs change, but authored placements stay fixed.
+function bonus_parent_capture() {
+	var _remaining = {};
+	with (o_pickup) {
+		if (state == PickupState.create || state == PickupState.idle) {
+			_remaining[$ bonus_placement_key()] = true;
+		}
+	}
+	var _checkpoint = "";
+	with (o_checkpoint) {
+		if (checkpoint_active) _checkpoint = bonus_placement_key();
+	}
+	o_director.bonus_parent_state = {origin:room, remaining:_remaining, checkpoint:_checkpoint};
+}
+
+function bonus_placement_key() {
+	return object_get_name(object_index) + "/" + string(xstart) + "/" + string(ystart);
+}
+
+function bonus_parent_restore() {
+	var _parent = o_director.bonus_parent_state;
+	if (is_undefined(_parent) || _parent.origin != room) return;
+	with (o_pickup) {
+		if (is_undefined(_parent.remaining[$ bonus_placement_key()])) instance_destroy();
+	}
+	with (o_checkpoint) {
+		if (_parent.checkpoint == bonus_placement_key()) {
+			checkpoint_active = true;
+			image_system_setup(sprite_jump,ANIMATION_FPS_DEFAULT,true,true,16,IMAGE_LOOP_FULL);
+			sprite_current_frame = 0;
+		}
+	}
 }
 
 /// @function bonus_room_exit_to_origin

@@ -13,33 +13,5 @@ function master_game_state_gameover() {
 		gameover_countdown -= global.delta_time_factor;
 	}
 	
-	//Countdown Complete
-	if(gameover_countdown <= 0){
-		// Check for mouse click to continue
-		if(mouse_check_button_pressed(mb_left)){
-			// Reset Lives
-			o_director.resource[Resource.winbo_lives][Team.player] = PLAYER_LIVES_DEFAULT;
-			
-			// Reset Cash
-			o_director.resource[Resource.cash][Team.player] = 0;
-			
-			// Reset Next Level
-			o_director.next_level = r_game_level_1;
-			
-			// Reset level timer
-			o_director.level_timer = 0;
-			
-			director_gameplay_transition_request(
-				r_game_level_presence,
-				director_gameplay_transition_options_build(
-					r_game_level_presence,
-					true,
-					true,
-					false,
-					GameState.play,
-					PlayerSpawnContext.presence_start
-				)
-			);
-			}
-		}
-	}
+	// The shared UI receives input once the countdown finishes.
+}

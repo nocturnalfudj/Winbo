@@ -9,13 +9,20 @@ function camera_load() {
 	
 	bad_load = false;
 
+	// Older Mac builds saved desktop points as pixels and forced windowed
+	// mode. Keep unrelated preferences and honour subsequent display choices.
+	var _mac = os_type == os_macosx;
+	var _legacy_mac = _mac && is_undefined(save_map[? "native_display"]);
+	var _native = _mac && (_legacy_mac || save_map[? "native_display"]);
+
 	#region Resolution
 		//Get Saved Dimensions
 		var _resolution_width,_resolution_height;
 		_resolution_width = load("resolution_width");
 		_resolution_height = load("resolution_height");
 		
-		if((_resolution_width != undefined) && (_resolution_height != undefined)){
+		if(!_native && is_real(_resolution_width) && is_real(_resolution_height)
+		&& (_mac || (_resolution_width <= display_width && _resolution_height <= display_height))){
 			for(var _i=0;_i<resolution_slot_count;_i++){
 				if((_resolution_width == resolution[_i][RES_W]) && (_resolution_height == resolution[_i][RES_H])){
 					resolution_slot_current = _i;
@@ -28,20 +35,7 @@ function camera_load() {
 	
 	#region Full Screen
 		_save_map_val = load("fullscreen");
-		if(_save_map_val != undefined){
-			fullscreen = _save_map_val;
-			
-			if(fullscreen)
-				window_set_fullscreen(true);
-			else{
-				window_set_fullscreen(false);
-	
-				with(o_master){
-					//Center Window Alarm
-					alarm[MasterAlarm.center_window] = 1;
-				}
-			}
-		}
+		if(!_legacy_mac && _save_map_val != undefined) fullscreen = _save_map_val;
 	#endregion
 	
 	#region Vsync
@@ -65,7 +59,6 @@ function camera_load() {
 	#region Filters
 		for(var _i=0;_i<CameraFilter.SIZE;_i++){
 			_save_map_val = load("camera_filter_setting_" + string(_i));
-			save("camera_filter_setting_" + string(_i),filter_setting[_i]);
 			if(_save_map_val != undefined)
 				filter_setting[_i] = _save_map_val;
 		}

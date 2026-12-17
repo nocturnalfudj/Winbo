@@ -2,7 +2,7 @@
 event_inherited();
 
 // Only process during gameplay
-if (global.game_state != GameState.play) {
+if (global.game_state != GameState.play || win_bonus_cleared(room_target)) {
 	exit;
 }
 
@@ -59,7 +59,7 @@ if (_player_in_range && _player_instance != noone) {
 			
 			// Also check vk_up arrow key for arrow key support
 			if (!_up_pressed) {
-				if (keyboard_check_pressed(vk_up)) {
+				if (win_arrow(vk_up,true)) {
 					_up_pressed = true;
 				}
 			}

@@ -2,11 +2,7 @@
 if(GAMEPAD_ENABLE){
 	//Rumble Update
 	gamepad_rumble_update();
-	
-	//Gamepad Using
-	if(user[0].gamepad_using){
-		cursor_sprite = noone;
-	}
+
 }
 
 #region User Input
@@ -75,8 +71,8 @@ if(GAMEPAD_ENABLE){
 					
 								if(_i == UserControl.attack){
 									//Make Sure User is Not Interacting with UI before Checking For Click Attack
-									if(o_ui.mouse_collision_any == false)
-										input_current[_i] = input_check_keyboard_mouse(_key) || input_check_gamepad(_gamepad_device,_key_gamepad);
+									input_current[_i] = (!o_ui.mouse_collision_any && input_check_keyboard_mouse(_key))
+										|| input_check_gamepad(_gamepad_device,_key_gamepad);
 								}
 								else{
 									input_current[_i] = input_check_keyboard_mouse(_key) || input_check_gamepad(_gamepad_device,_key_gamepad);

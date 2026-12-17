@@ -1,3 +1,4 @@
+with (o_ui) win_gui_draw();
 #region Screenshots
 	#region Dev Screenshot
 		if(BUILD_TYPE_DEV){
@@ -72,7 +73,7 @@
 			}
 	
 			//Screenshot Pressed
-			if(keyboard_check_pressed(vk_f12)){
+			if(!gif_record && keyboard_check_pressed(vk_f10)){
 				//Start Screenshotting
 				screenshot_record = true;
 			}
@@ -144,7 +145,7 @@
 	}
 
 	#region GIF Recording and Saving
-		if(keyboard_check_pressed(vk_f12)){
+		if(BUILD_TYPE_DEV && !screenshot_record && keyboard_check_pressed(vk_f12)){
 			gif_record = !gif_record;
 	
 			if(gif_record){
@@ -214,3 +215,5 @@ bktglitch_deactivate();
 			draw_set_alpha(1);
 		}
 	#endregion
+
+if (global.win_review) with (o_ui) win_review_capture();

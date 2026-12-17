@@ -199,6 +199,7 @@ torch_light = noone;
 #endregion
 
 //Draw Adjustment
+spawn_draw_scale = 1;
 draw_adjustment_x = 0;
 draw_adjustment_y = 0;
 sprite_angle_offset = 0;

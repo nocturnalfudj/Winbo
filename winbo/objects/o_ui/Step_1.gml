@@ -1,3 +1,5 @@
+if (os_type == os_macosx && (!global.win_review || global.win_native_review)) win_display_sync_mac();
+win_ui_step();
 #region GameState Switch
 	switch(global.game_state){
 		case GameState.boot:
@@ -13,27 +15,8 @@
 		break;
 		
 		case GameState.menu:
-			ui_mouse_interaction();
-			
-			#region Create the Menu if it Doesn't Exist
-				if(ui_reset_menu_active){
-					if(ds_list_size(ui_group_list[UIGroup.menu]) <= 0){
-						ui_reset_menu_active = false;
-					}
-				}
-				else if(instance_number(o_anchor_menu) == 0){
-					//Add Menu
-					ui_anchor_create(o_anchor_menu,"lyr_menu");
-				}
-			#endregion
-			
-			//Create Persistent UI if it Doesn't Exist
-			if(instance_number(o_anchor_persistent) == 0){
-				//Add Persistent UI
-				ui_anchor_create(o_anchor_persistent,"lyr_menu");
-			}
 		break;
-		
+
 		case GameState.advert:
 			//Mouse & Touch Interaction
 			ui_mouse_interaction();
@@ -106,7 +89,7 @@
 	
 		case GameState.stop:
 			//Add Menu
-			ui_anchor_create(o_anchor_menu,"lyr_menu");
+			ui_anchor_remove(o_anchor_gameover);
 			
 			//Remove Pause
 			ui_anchor_remove(o_anchor_pause);
@@ -119,7 +102,7 @@
 		break;
 	
 		case GameState.pause:
-			ui_game_state_pause();
+			// win_ui_step owns all pause and modal input.
 		break;
 	
 		case GameState.level_end_flash:
@@ -146,7 +129,13 @@
 #endregion
 
 #region HUD Toggle
-	if(keyboard_check_pressed(vk_f5)){
+	if(BUILD_TYPE_DEV && keyboard_check_pressed(vk_f5)){
 		hud_enable = !hud_enable;
 	}
 #endregion
+
+win_hud_step();
+if (global.win_review) {
+    win_review_step();
+    if (win.page!="") { win_measure();win_layout(); }
+}

@@ -61,6 +61,20 @@ function movement_transform_update_with_collision_direction(_delta_time, _use_tr
         _y_old = y;
     }
 
+    // Platform carry and mask rounding can leave the feet one pixel inside
+    // the current support. Resolve that contact before it can block X.
+    if (_step_from != noone && _step_from != move_drop_through_instance
+    && bbox_bottom >= _step_from.bbox_top && bbox_bottom <= _step_from.bbox_top + 1
+    && place_meeting(x, y, _step_from)) {
+        for (var _lift = 1; _lift <= 2; ++_lift) {
+            if (!place_meeting(x, y - _lift, move_collision_object)) {
+                y -= _lift;
+                _y_old -= _lift;
+                break;
+            }
+        }
+    }
+
     // Use the surface reached by this step, rather than last frame's ground.
     // The same foot-contact test drives grounding below, including flush seams.
     var _surface_speed = 0;
@@ -102,6 +116,7 @@ function movement_transform_update_with_collision_direction(_delta_time, _use_tr
     // Apply movement and handle collisions
     if(move_collision_object != noone){
         // Horizontal movement
+        var _start_x = _x_old;
         if(true || _displacement_x != 0){
             var _hspd = _displacement_x;
             var _sign_hspd = sign(_hspd);
@@ -247,11 +262,12 @@ function movement_transform_update_with_collision_direction(_delta_time, _use_tr
             }
         }
 
-		 // Adjust position slightly away from the solid (to prevent sticking)
-	    if(collision.x != 0){
-	        var _adjustment = -collision.x * 1;
-	        _x_old += _adjustment;
-	    }
+        // Leave at most one pixel of clearance. A blocked step must never
+        // move the actor backwards past the starting point.
+        if (collision.x != 0) {
+            var _travel = (_x_old - _start_x) * collision.x;
+            _x_old -= collision.x * clamp(_travel, 0, 1);
+        }
 
         // Settle a connected four-pixel step only after horizontal walls have
         // resolved. Sending the drop through the vertical solver preserves

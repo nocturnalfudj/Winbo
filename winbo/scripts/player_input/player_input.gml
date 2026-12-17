@@ -136,8 +136,8 @@ function player_input(){
 					
 							if(_i == UserControl.attack){
 								//Make Sure User is Not Interacting with UI before Checking For Click Attack
-								if(o_ui.mouse_collision_any == false)
-									input_current[_i] = input_check_keyboard_mouse(_key) || input_check_gamepad(_gamepad_device,_key_gamepad);
+								input_current[_i] = (!o_ui.mouse_collision_any && input_check_keyboard_mouse(_key))
+									|| input_check_gamepad(_gamepad_device,_key_gamepad);
 							}
 							else{
 								input_current[_i] = input_check_keyboard_mouse(_key) || input_check_gamepad(_gamepad_device,_key_gamepad);
@@ -151,7 +151,11 @@ function player_input(){
 			}
 		#endregion
 		
-		// Movement controls swim normally; only arrow edges request keyboard dashes.
+		if (global.win_review && global.win_review_mode == "respawn") {
+			input_current[UserControl.left] = o_ui.win.walk_test < 0;
+			input_current[UserControl.right] = o_ui.win.walk_test > 0;
+		}
+		// Keep the assigned dash button active alongside directional arrow shortcuts.
 		var _swim_up = input_current[UserControl.up];
 		var _swim_down = input_current[UserControl.down];
 		var _swim_left = input_current[UserControl.left];
@@ -166,13 +170,8 @@ function player_input(){
 		if(_swim_x == 0) _swim_x = _axis_x;
 		if(_swim_y == 0) _swim_y = _axis_y;
 		// Track arrows outside water too, so entering with a held key cannot dash.
-		player_swim_dash_input_update(keyboard_check(vk_right) - keyboard_check(vk_left),
-			keyboard_check(vk_down) - keyboard_check(vk_up));
-		if(swim_active){
-			// Keep the controller's explicit dash button, separate from its swim stick.
-			input_current[UserControl.dash] = _gamepad_thumbstick_check_enable
-				&& input_check_gamepad(_gamepad_device, user.control[UserControl.dash].input[Input.gamepad][InputProperty.key]);
-		}
+		player_swim_dash_input_update(win_arrow(vk_right) - win_arrow(vk_left),
+			win_arrow(vk_down) - win_arrow(vk_up));
 
 		var _input_y = swim_active ? _swim_y : 0;
 		var _input_x = swim_active ? _swim_x : input_current[UserControl.right] - input_current[UserControl.left];

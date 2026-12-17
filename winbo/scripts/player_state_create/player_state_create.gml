@@ -12,9 +12,7 @@ function player_state_create(){
 		return;
 	}
 
-	// Presence and bonus-room spawns start immediately at full scale instead of
-	// running the generic grow-in animation, which lets gravity drop a zero-scale
-	// mask into the floor before it expands.
+	// Presence and bonus rooms skip the visual grow-in.
 	if(spawn_context == PlayerSpawnContext.presence_start
 	|| spawn_context == PlayerSpawnContext.bonus_start
 	|| spawn_context == PlayerSpawnContext.bonus_return){
@@ -27,8 +25,10 @@ function player_state_create(){
 		return;
 	}
 
-	//Grow & Appear
-	transform_animate_grow_and_appear();
+	// Keep the full-size mask while the body grows with the fade.
+	player_spawn_floor_overlap_resolve();
+	spawn_draw_scale = 0;
+	transform_animate(transform[TransformType.anchor],TransformValue.alpha,0,1,0,0.3*SECOND,ease_quad_out,false);
 	
 	//State to Idle
 	state = PlayerState.idle;
@@ -130,6 +130,7 @@ function player_tutorial_continue_begin(){
 	input_aim_direction = 0;
 	face_horizontal = 1;
 	image_system_setup(sprite_walk, ANIMATION_FPS_DEFAULT, true, true, 4, IMAGE_LOOP_FULL);
+	player_spawn_floor_overlap_resolve();
 }
 
 function player_state_tutorial_continue(){

@@ -15,11 +15,12 @@ var _line_3_suffix = " with the wrong timing to fail miserably.";
 // Keep prompt lines clear of the top-left HUD sidebar and top-right counter
 // across all aspect ratios without resizing earlier lines when later ones appear.
 var _max_line_w_base = max(
-	dive_spring_tutorial_measure_prompt_line(_line_1_prefix, Keyboard_Black_Arrow_Down, _line_1_suffix, _scale),
-	dive_spring_tutorial_measure_prompt_line(_line_2_prefix, Keyboard_Black_Arrow_Up, _line_2_suffix, _scale),
-	dive_spring_tutorial_measure_prompt_line(_line_3_prefix, Keyboard_Black_Arrow_Up, _line_3_suffix, _scale)
+	dive_spring_tutorial_measure_prompt_line(_line_1_prefix, 1, _line_1_suffix, _scale),
+	dive_spring_tutorial_measure_prompt_line(_line_2_prefix, 5, _line_2_suffix, _scale),
+	dive_spring_tutorial_measure_prompt_line(_line_3_prefix, 5, _line_3_suffix, _scale)
 );
-var _left_margin = 260 * _scale;
+var _hud_scale = min(_gui_w / 1920, _gui_h / 1080) * global.win_scale;
+var _left_margin = max(260 * _scale, 400 * _hud_scale);
 var _right_margin = 180 * _scale;
 var _available_w = max(320 * _scale, _gui_w - _left_margin - _right_margin);
 var _prompt_scale = _scale * min(1, _available_w / max(1, _max_line_w_base));
@@ -32,7 +33,7 @@ dive_spring_tutorial_draw_prompt_line(
 	_center_x,
 	_line_1_y,
 	_line_1_prefix,
-	Keyboard_Black_Arrow_Down,
+	1,
 	_line_1_suffix,
 	_prompt_scale,
 	_alpha
@@ -44,7 +45,7 @@ if(_jump_alpha > 0.001) {
 		_center_x,
 		_line_1_y + _line_spacing,
 		_line_2_prefix,
-		Keyboard_Black_Arrow_Up,
+		5,
 		_line_2_suffix,
 		_prompt_scale,
 		_jump_alpha
@@ -72,7 +73,7 @@ if(_fail_alpha > 0.001) {
 		_center_x,
 		_line_1_y + (_line_spacing * 2),
 		_line_3_prefix,
-		Keyboard_Black_Arrow_Up,
+		5,
 		_line_3_suffix,
 		_prompt_scale,
 		_fail_alpha

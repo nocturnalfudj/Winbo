@@ -1,4 +1,5 @@
 event_inherited();
+if (global.game_state != GameState.dialogue) exit;
 
 var _delta_time_scaled;
 _delta_time_scaled = global.delta_time_factor_scaled;
@@ -9,15 +10,15 @@ if(presence_dialogue_frame >= 61) {
 }
 
 var _advance_pressed;
-_advance_pressed = keyboard_check_pressed(vk_space)
-	|| keyboard_check_pressed(vk_enter);
+_advance_pressed = win_action_pressed("confirm")
+	|| (keyboard_check_pressed(vk_space) && !array_contains(global.win_saved.keys,vk_space));
 
-if(instance_number(o_player) > 0) {
-	var _player;
-	_player = instance_find(o_player,0);
+// The player stops polling while talking. The input manager still advances
+// the current and previous bindings on every Begin Step.
+with(o_input.user[0]) {
 	_advance_pressed = _advance_pressed
-		|| (_player.input_current[UserControl.interact] && !_player.input_previous[UserControl.interact])
-		|| (_player.input_current[UserControl.jump] && !_player.input_previous[UserControl.jump]);
+		|| input_control_check_pressed(UserControl.interact)
+		|| input_control_check_pressed(UserControl.jump);
 }
 
 var _text_length;

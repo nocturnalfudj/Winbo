@@ -13,8 +13,8 @@ _move_effect_y = move_effects_scale.y;
 	
 //Scale Variables
 var _scale_x,_scale_y;
-_scale_x = image_xscale * _move_effect_x;
-_scale_y = image_yscale * _move_effect_y;
+_scale_x = image_xscale * _move_effect_x * spawn_draw_scale;
+_scale_y = image_yscale * _move_effect_y * spawn_draw_scale;
 
 #region Dash
 	if((dash_icon_enable) && (dash_icon_scale > 0)){

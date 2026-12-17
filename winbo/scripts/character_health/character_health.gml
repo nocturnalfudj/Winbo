@@ -223,13 +223,7 @@ function character_health(){
 	
 		#region Player Health
 			if(is_player){
-				//Damage Taken
-				if((user.hp > hp) && (hp < hp_max)){
-					//Damage Fade
-					with(o_fade_hud_damage){
-						fade_factor = fade_factor_target_active;
-					}
-				}
+				win_hud_health((state == PlayerState.death || state == PlayerState.destroy) ? 0 : hp);
 			
 				//Update User HP
 				user.hp = hp;

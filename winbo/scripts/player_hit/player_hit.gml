@@ -13,6 +13,7 @@ function player_hit(_damage, _source = noone, _slash = false){
 	// Apply damage
 	hp -= _damage;
 	user.hp = hp;
+	win_hud_health(hp);
 
 	// Track hit taken
 	level_stat_add(LevelStat.hits_taken);
@@ -44,9 +45,6 @@ function player_hit(_damage, _source = noone, _slash = false){
 		y + lengthdir_y(_spark_distance, _hit_direction),
 		o_pfx.pfx_type_player_damage_spark, irandom_range(6, 10));
 	camera_shake_add(0.18, 450, 12, 4, false, false, true, 0.8, , false, 100, 0.6);
-	with(o_fade_hud_damage){
-		fade_factor = fade_factor_target_active;
-	}
 	
 	// Slow Game Down
 	master_time_scale_effect_slow(0.2,hit_countdown.time_max);

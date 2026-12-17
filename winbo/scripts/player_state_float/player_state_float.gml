@@ -31,19 +31,19 @@ function player_state_float(){
 	
 	#region Arrow Input
 		//Jump
-		if(keyboard_check(vk_up)){
+		if(win_arrow(vk_up)){
 			input_current[UserControl.jump] = true;
 		}
 		
 		//Down
-		if(keyboard_check_pressed(vk_down)){
+		if(win_arrow(vk_down,true)){
 			input_current[UserControl.down] = true;
 		}
 		
 		//Dash
 		var _left_key,_right_key;
-		_left_key = keyboard_check_pressed(vk_left);
-		_right_key = keyboard_check_pressed(vk_right);
+		_left_key = win_arrow(vk_left,true);
+		_right_key = win_arrow(vk_right,true);
 	
 		if(_left_key || _right_key){
 			//Dash

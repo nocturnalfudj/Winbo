@@ -50,7 +50,7 @@ dive_spring_tutorial_on_jump_succeeded = function() {
 	}
 };
 
-dive_spring_tutorial_measure_prompt_line = function(_prefix, _key_sprite, _suffix, _scale) {
+dive_spring_tutorial_measure_prompt_line = function(_prefix, _binding, _suffix, _scale) {
 	draw_set_font(prompt_font);
 	var _line_h = string_height("M") * _scale;
 	var _icon_size = _line_h * 1.15;
@@ -60,7 +60,7 @@ dive_spring_tutorial_measure_prompt_line = function(_prefix, _key_sprite, _suffi
 	return _prefix_w + _icon_pad + _icon_size + _icon_pad + _suffix_w;
 };
 
-dive_spring_tutorial_draw_prompt_line = function(_center_x, _center_y, _prefix, _key_sprite, _suffix, _scale, _alpha) {
+dive_spring_tutorial_draw_prompt_line = function(_center_x, _center_y, _prefix, _binding, _suffix, _scale, _alpha) {
 	draw_set_font(prompt_font);
 	draw_set_halign(fa_left);
 	draw_set_valign(fa_middle);
@@ -84,9 +84,7 @@ dive_spring_tutorial_draw_prompt_line = function(_center_x, _center_y, _prefix, 
 	draw_text_transformed(_cursor_x, _center_y, _prefix, _scale, _scale, 0);
 	_cursor_x += _prefix_w + _icon_pad;
 
-	// Inline arrow key sprite
-	var _icon_scale = _icon_size / max(1, sprite_get_height(_key_sprite));
-	draw_sprite_ext(_key_sprite, 0, _cursor_x + _icon_size * 0.5, _center_y, _icon_scale, _icon_scale, 0, c_white, _alpha);
+	win_prompt_badge(_binding,_cursor_x+_icon_size*0.5,_center_y,_icon_size,_alpha);
 	_cursor_x += _icon_size + _icon_pad;
 
 	// Suffix text

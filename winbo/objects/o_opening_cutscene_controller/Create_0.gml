@@ -50,12 +50,6 @@ player_entry_idle_elapsed = 0;
 player_bottom_previous = 0;
 prompt_elapsed = 0;
 prompt_move_delay = 1.25;
-prompt_input_type = Input.mouse_and_keyboard;
-prompt_input_type_initialized = false;
-prompt_controls = [UserControl.jump,UserControl.left,UserControl.right];
-prompt_jump_key = noone;
-prompt_left_key = noone;
-prompt_right_key = noone;
 prompt_jump_sprite = noone;
 prompt_left_sprite = noone;
 prompt_right_sprite = noone;
@@ -69,80 +63,17 @@ opening_cutscene_sfx_stop = function(_sound_instance) {
 	if(_sound_instance == noone) return;
 	audio_stop_sound(_sound_instance);
 };
-opening_cutscene_prompt_label_get = function(_input_type,_key) {
-	if(_key == noone) return "Unbound";
-	if(_input_type == Input.mouse) {
-		return ds_list_find_value(global.mouse_keycode_list,_key);
-	}
-	if(_input_type == Input.gamepad) {
-		return ds_list_find_value(global.gamepad_keycode_list,_key);
-	}
-	if(_input_type == Input.mouse_and_keyboard
-	&& (_key == mb_left || _key == mb_right || _key == mb_middle)) {
-		return ds_list_find_value(global.mouse_keycode_list,_key);
-	}
-	return ds_list_find_value(global.keyboard_keycode_list,_key);
-};
 opening_cutscene_prompt_update = function() {
-	var _user = o_input.user[0];
-	var _input_type = _user.input;
-	if(_input_type == Input.mouse_and_keyboard_and_gamepad) {
-		var _gamepad_device = _user.input_device;
-		var _gamepad_active = abs(input_check_gamepad(_gamepad_device,gp_axislh)) > 0
-			|| abs(input_check_gamepad(_gamepad_device,gp_axislv)) > 0
-			|| abs(input_check_gamepad(_gamepad_device,gp_axisrh)) > 0
-			|| abs(input_check_gamepad(_gamepad_device,gp_axisrv)) > 0;
-		var _mouse_keyboard_active = false;
-		for(var _control_index=0;_control_index<array_length(prompt_controls);_control_index++) {
-			var _control = prompt_controls[_control_index];
-			var _gamepad_key = _user.control[_control].input[Input.gamepad][InputProperty.key];
-			var _mouse_keyboard_key = _user.control[_control]
-				.input[Input.mouse_and_keyboard][InputProperty.key];
-			if(_gamepad_key != noone) {
-				_gamepad_active = _gamepad_active
-					|| input_check_gamepad(_gamepad_device,_gamepad_key);
-			}
-			if(_mouse_keyboard_key != noone) {
-				_mouse_keyboard_active = _mouse_keyboard_active
-					|| input_check_keyboard_mouse(_mouse_keyboard_key);
-			}
-		}
-
-		if(_gamepad_active) {
-			prompt_input_type = Input.gamepad;
-		}
-		else if(_mouse_keyboard_active) {
-			prompt_input_type = Input.mouse_and_keyboard;
-		}
-		else if(!prompt_input_type_initialized) {
-			prompt_input_type = _user.gamepad_using
-				? Input.gamepad
-				: Input.mouse_and_keyboard;
-		}
-		_input_type = prompt_input_type;
-	}
-	if(_input_type != Input.gamepad
-	&& _input_type != Input.mouse
-	&& _input_type != Input.keyboard
-	&& _input_type != Input.mouse_and_keyboard) {
-		_input_type = Input.mouse_and_keyboard;
-	}
-
-	prompt_input_type = _input_type;
-	prompt_input_type_initialized = true;
-	prompt_jump_key = _user.control[UserControl.jump].input[_input_type][InputProperty.key];
-	prompt_left_key = _user.control[UserControl.left].input[_input_type][InputProperty.key];
-	prompt_right_key = _user.control[UserControl.right].input[_input_type][InputProperty.key];
-	prompt_jump_sprite = _user.control[UserControl.jump].input[_input_type][InputProperty.sprite];
-	prompt_left_sprite = _user.control[UserControl.left].input[_input_type][InputProperty.sprite];
-	prompt_right_sprite = _user.control[UserControl.right].input[_input_type][InputProperty.sprite];
-	prompt_jump_label = opening_cutscene_prompt_label_get(_input_type,prompt_jump_key);
-	prompt_left_label = opening_cutscene_prompt_label_get(_input_type,prompt_left_key);
-	prompt_right_label = opening_cutscene_prompt_label_get(_input_type,prompt_right_key);
-	prompt_use_sprites = _input_type == Input.gamepad
-		&& prompt_jump_sprite != noone
-		&& prompt_left_sprite != noone
-		&& prompt_right_sprite != noone;
+	// Match the menu and the Dive Spring prompts when switching devices.
+	var _pad = global.win_gamepad && global.gamepad_device_ui_control >= 0;
+	prompt_jump_label = win_binding_name(5,_pad,true);
+	prompt_left_label = win_binding_name(2,_pad,true);
+	prompt_right_label = win_binding_name(3,_pad,true);
+	prompt_jump_sprite = win_binding_glyph(5,_pad,true);
+	prompt_left_sprite = win_binding_glyph(2,_pad,true);
+	prompt_right_sprite = win_binding_glyph(3,_pad,true);
+	prompt_use_sprites = _pad && prompt_jump_sprite != noone
+		&& prompt_left_sprite != noone && prompt_right_sprite != noone;
 };
 transition_requested = false;
 title_card_enabled = false;

@@ -1,6 +1,6 @@
 function pickup_collect_life(){
 	with(o_director){
-		resource[Resource.winbo_lives][Team.player] += other.life_value;
+		resource[Resource.winbo_lives][Team.player] = min(100, resource[Resource.winbo_lives][Team.player] + other.life_value);
 	}
 	
 	//Track life collection

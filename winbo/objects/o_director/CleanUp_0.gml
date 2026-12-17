@@ -1,7 +1,3 @@
-#region Save
-	var _map;
-	_map = save_map;
-	if(ds_exists(_map,ds_type_map)){
-		ds_map_destroy(_map);
-	}	
-#endregion
+win_files_leave();
+ds_map_destroy(level_registry);
+ds_list_destroy(level_order);

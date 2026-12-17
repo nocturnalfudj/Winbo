@@ -10,11 +10,12 @@ function audio_save() {
 		
 	#region Channel Volume
 		//Master Volume
-		audio_save_master_volume();
+		audio_save_master_volume(false);
 	
 		//Channel Volumes
 		for(var _i=0;_i<AudioChannel.SIZE;_i++){
-			audio_save_channel_volume(_i);
+			audio_save_channel_volume(_i,false);
 		}
 	#endregion
+	map_save_json(save_map,SAVE_FILE_AUDIO);
 }

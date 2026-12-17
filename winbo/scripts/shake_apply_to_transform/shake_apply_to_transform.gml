@@ -15,7 +15,8 @@ function shake_apply_to_transform() {
     
     // Apply the combined shake values directly - no lerping
     // The shake physics system handles the natural decay to zero
-    transform_set(shake_target_transform_reference, TransformValue.x, shake_combined_x, false);
-    transform_set(shake_target_transform_reference, TransformValue.y, shake_combined_y, false);
-    transform_set(shake_target_transform_reference, TransformValue.angle, shake_combined_rotation, false);
+    var _factor = object_index == o_camera ? (reduce_motion ? 0 : shake_magnitude_factor) : 1;
+    transform_set(shake_target_transform_reference, TransformValue.x, shake_combined_x * _factor, false);
+    transform_set(shake_target_transform_reference, TransformValue.y, shake_combined_y * _factor, false);
+    transform_set(shake_target_transform_reference, TransformValue.angle, shake_combined_rotation * _factor, false);
 } 

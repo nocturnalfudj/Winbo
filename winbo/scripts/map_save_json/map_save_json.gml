@@ -1,4 +1,5 @@
 function map_save_json(_map,_filename){
+	if (global.win_review) _filename = "review-" + _filename;
 	var _json;
 	_json = json_encode(_map);
 	

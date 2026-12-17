@@ -1,4 +1,9 @@
 function gamepad_rumble_update(){
+	if (rumble_device >= 0 && (get_timer() >= rumble_end || !vibration)) {
+		if (gamepad[rumble_device].connected) gamepad_set_vibration(rumble_device,0,0);
+		rumble_device = -1;
+	}
+	if (!vibration) return;
 	var _delta_time;
 	_delta_time = global.delta_time_factor;
 	

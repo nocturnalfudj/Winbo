@@ -1,0 +1,12 @@
+{
+  "$GMShader":"",
+  "%Name":"sh_win_hud_damage",
+  "name":"sh_win_hud_damage",
+  "parent":{
+    "name":"Shaders",
+    "path":"folders/Shaders.yy",
+  },
+  "resourceType":"GMShader",
+  "resourceVersion":"2.0",
+  "type":1,
+}

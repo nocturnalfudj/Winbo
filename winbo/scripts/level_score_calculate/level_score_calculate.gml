@@ -1,3 +1,26 @@
+function level_collectible_points(_orbs, _lives, _talismans) {
+	var _config = o_director.level_score_config;
+	return _orbs * _config.points_per_orb
+		+ _lives * _config.points_per_life
+		+ _talismans * _config.points_per_talisman;
+}
+
+function level_enemy_points(_melee, _ranged, _flying) {
+	var _config = o_director.level_score_config;
+	return _melee * _config.points_per_melee_enemy
+		+ _ranged * _config.points_per_ranged_enemy
+		+ _flying * _config.points_per_flying_enemy;
+}
+
+/// Time, hits and deaths affect the final results only.
+function win_live_score() {
+	var _earned = level_collectible_points(level_stat_get(LevelStat.orbs_collected),
+		level_stat_get(LevelStat.lives_collected), level_stat_get(LevelStat.talismans_collected))
+		+ level_enemy_points(level_stat_get(LevelStat.enemies_defeated_melee),
+			level_stat_get(LevelStat.enemies_defeated_ranged), level_stat_get(LevelStat.enemies_defeated_flying));
+	return clamp(_earned, 0, 999999);
+}
+
 /// @function level_score_calculate()
 /// @return {struct} Score breakdown and total
 function level_score_calculate(){
@@ -8,20 +31,15 @@ function level_score_calculate(){
 	_result.orbs_collected = level_stat_get(LevelStat.orbs_collected);
 	_result.lives_collected = level_stat_get(LevelStat.lives_collected);
 	_result.talismans_collected = level_stat_get(LevelStat.talismans_collected);
-	_result.points_collectibles = 
-		(_result.orbs_collected * _config.points_per_orb) +
-		(_result.lives_collected * _config.points_per_life) +
-		(_result.talismans_collected * _config.points_per_talisman);
+	_result.points_collectibles = level_collectible_points(_result.orbs_collected,
+		_result.lives_collected, _result.talismans_collected);
 	
 	// Enemies
 	var _melee = level_stat_get(LevelStat.enemies_defeated_melee);
 	var _ranged = level_stat_get(LevelStat.enemies_defeated_ranged);
 	var _flying = level_stat_get(LevelStat.enemies_defeated_flying);
 	_result.enemies_defeated_total = _melee + _ranged + _flying;
-	_result.points_enemies = 
-		(_melee * _config.points_per_melee_enemy) +
-		(_ranged * _config.points_per_ranged_enemy) +
-		(_flying * _config.points_per_flying_enemy);
+	_result.points_enemies = level_enemy_points(_melee, _ranged, _flying);
 	
 	// Damage taken (threshold-based)
 	var _hits = level_stat_get(LevelStat.hits_taken);
@@ -57,12 +75,12 @@ function level_score_calculate(){
 	}
 	
 	// Total score
-	_result.total_score = 
+	_result.total_score = clamp(
 		_result.points_collectibles +
 		_result.points_enemies +
 		_result.points_damage +
 		_result.points_deaths +
-		_result.points_time;
+		_result.points_time, 0, 999999);
 	
 	return _result;
 }

@@ -19,5 +19,4 @@ function audio_game_state_stop() {
 		}
 	#endregion
 
-	sound_list_clear_alarm_time = sound_list_clear_alarm_time_menu;
 }

@@ -114,7 +114,7 @@
 		//Pause Stop
 		_control = AppControl.pause_stop;
 		_name = new Text(TextGroup.ui,104);//"PAUSE STOP"
-		_key_gamepad = gp_face2;
+		_key_gamepad = gp_select;
 		_key_mouse_and_keyboard = ds_list_find_index(_kb_kc_list,"X");
 		_key_mouse = noone;
 		_key_keyboard = _key_mouse_and_keyboard;
@@ -287,7 +287,6 @@
 					gamepad_using = false;
 					gamepad_aim_x = 0;
 					gamepad_aim_y = 0;
-					gamepad_crosshair = spr_crosshair;
 				}
 			}
 		
@@ -299,10 +298,16 @@
 	global.gamepad_device_ui_control = -1;
 #endregion
 
+// Controller feedback and optional tutorial hints.
+vibration = true;
+rumble_end = 0;
+rumble_device = -1;
+tutorial_prompts = true;
+
 #region Save & Load
 	#macro SAVE_FILE_INPUT "input.save"
 	//save_map = ds_map_secure_load(SAVE_FILE_INPUT);
-	save_map = -1;//load_json(SAVE_FILE_INPUT);
+	save_map = load_json(SAVE_FILE_INPUT);
 	
 	bad_load = false;
 	bad_load_string = "Input BAD LOAD: ";
@@ -312,7 +317,7 @@
 		input_save();
 	}
 	else{
-		//input_load();
+		input_load();
 	}
 #endregion
 

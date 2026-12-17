@@ -78,7 +78,7 @@ function level_select_apply_transition(_transition, _safe_transition) {
 		return false;
 	}
 	
-	return director_gameplay_transition_request(
+	var _accepted = director_gameplay_transition_request(
 		_transition.target_room,
 		director_gameplay_transition_options_build(
 			_transition.target_room,
@@ -89,4 +89,6 @@ function level_select_apply_transition(_transition, _safe_transition) {
 			director_player_spawn_context_for_room_entry(_transition.target_room)
 		)
 	);
+	if (_accepted) win_files_advance(_transition.target_room);
+	return _accepted;
 }

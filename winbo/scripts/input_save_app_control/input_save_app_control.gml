@@ -1,5 +1,5 @@
 ///@param control
-function input_save_app_control(_control) {	
+function input_save_app_control(_control, _flush = true) {
 	//If Game is Running in a Browser Return -1
 	if(os_browser != browser_not_a_browser)
 		return -1;
@@ -18,5 +18,5 @@ function input_save_app_control(_control) {
 	
 	//ds_map_secure_save(save_map,SAVE_FILE_INPUT);
 	
-	map_save_json(save_map,SAVE_FILE_INPUT);
+	if (_flush) map_save_json(save_map,SAVE_FILE_INPUT);
 }

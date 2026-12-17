@@ -298,8 +298,7 @@ freeze_countdown.Update();
 					o_director.level_results_score_data = level_score_calculate();
 				}
 			
-				// Check for mouse click to continue
-				if(mouse_check_button_pressed(mb_left)){
+				if(win_action_pressed("confirm") || mouse_check_button_pressed(mb_left) || keyboard_check_pressed(vk_enter)){
 					level_end_transition_data = noone;
 					
 					// Store target room before transition
@@ -351,6 +350,7 @@ freeze_countdown.Update();
 								director_player_spawn_context_for_room_entry(level_end_transition_data.target_room)
 							)
 						)) {
+							win_files_advance(level_end_transition_data.target_room);
 							level_end_transition_data = noone;
 							level_end_target_room = noone;
 						}
@@ -383,16 +383,10 @@ if(gameplay_loading_active || gameplay_loading_request != noone){
 master_screen_fade_update();
 
 #region Dev Mode
-	if(keyboard_check_pressed(vk_f3)){
+	if(BUILD_TYPE_DEV && keyboard_check_pressed(vk_f3)){
 		//Toggle Dev Mode
 		dev_mode = !dev_mode;
-		if(dev_mode){
-			window_set_cursor(cr_default);
-		}
-		else{
-			window_set_cursor(cr_none);
-		}
-		
+
 		//Toggle Debug Overlay
 		debug_overlay_enable = !debug_overlay_enable;
 		
@@ -407,7 +401,7 @@ master_screen_fade_update();
 		show_debug_overlay(debug_overlay_enable,,_scale);
 	}
 	
-	if(keyboard_check_pressed(vk_f5)){
+	if(BUILD_TYPE_DEV && keyboard_check_pressed(vk_f6)){
 		//Toggle Dev Mode
 		debug_navigation_grid_enable = !debug_navigation_grid_enable;
 	}
@@ -423,30 +417,6 @@ master_screen_fade_update();
 		if(is_debug_overlay_open()){
 			if(!debug_overlay_enable){
 				show_debug_overlay(false);
-			}
-		}
-	}
-	
-	//Mouse For Debug Overlay
-	if(is_mouse_over_debug_overlay()){
-		window_set_cursor(cr_default);
-		//cursor_sprite = -1;
-	}
-	else{
-		if((global.game_state == GameState.play) || (global.game_state == GameState.freeze)){
-			window_set_cursor(cr_none);
-			cursor_sprite = -1;
-		}
-		else{
-			window_set_cursor(cr_default);
-			cursor_sprite = spr_crosshair;
-		}
-		
-		//window_set_cursor(cr_none);
-		with(o_input){
-			//Gamepad Using
-			if(GAMEPAD_ENABLE && !user[0].gamepad_using){
-				//cursor_sprite = spr_crosshair;
 			}
 		}
 	}

@@ -87,8 +87,8 @@ switch(phase){
 						|| input_control_check_pressed(UserControl.dash)
 						|| input_control_check_pressed(UserControl.float);
 				}
-				if(_continue || keyboard_check_pressed(vk_enter) || keyboard_check_pressed(vk_space)
-				|| keyboard_check_pressed(vk_up) || mouse_check_button_pressed(mb_left)){
+				if(_continue || win_action_pressed("confirm") || keyboard_check_pressed(vk_space)
+				|| win_arrow(vk_up,true) || mouse_check_button_pressed(mb_left)){
 					// Fade to black on the same timing as the fade to white. The gameplay
 					// transition waits for this fade before it leaves the room.
 					with(o_master) master_screen_fade_begin(screen_fade_alpha, 1, TALISMAN_GOT_FADE_TIME);

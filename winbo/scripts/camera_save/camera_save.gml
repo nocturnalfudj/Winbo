@@ -8,6 +8,7 @@ function camera_save() {
 	//Resolution
 	save("resolution_width",resolution[resolution_slot_current][RES_W]);
 	save("resolution_height",resolution[resolution_slot_current][RES_H]);
+	if (os_type == os_macosx) save("native_display",resolution_slot_current == resolution_slot_display);
 	
 	//Full Screen
 	save("fullscreen",fullscreen);

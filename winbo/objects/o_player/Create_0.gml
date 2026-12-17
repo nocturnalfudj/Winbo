@@ -109,8 +109,13 @@ is_player = true;
 #region Transform
 	var _transform;
 	_transform = transform[TransformType.anchor];
-	transform_set(_transform,TransformValue.xscale,0,false);
-	transform_set(_transform,TransformValue.yscale,0,false);
+	// o_actor starts at zero scale. Spawn probes need the real mask even
+	// before the first transform update, while the body is still invisible.
+	image_xscale = 1;
+	image_yscale = 1;
+	image_alpha = 0;
+	transform_set(_transform,TransformValue.xscale,1,false);
+	transform_set(_transform,TransformValue.yscale,1,false);
 	transform_set(_transform,TransformValue.alpha,0,false);
 #endregion
 

@@ -62,15 +62,19 @@ gpu_set_blendenable(false);
 	}
 	
 	//Vignette Noise Enabled
-	if(vignette_noise_enable){
+	if(vignette_noise_enable || colour_mode != 0){
 		//Set Shader
 		shader_set(sh_vignette_noise);
+		shader_set_uniform_f(colour_mode_uniform,colour_mode);
 		
 		//Update Shader Seed
 		shader_set_uniform_f(vignette_noise_shader_uniform_vignette_random_seed, random_range(0.5,0.6));
 		
 		//Update Shader Values
-		if(vignette_noise_shader_update){
+		if (!vignette_noise_enable) {
+			shader_set_uniform_f(vignette_noise_shader_uniform_settings,1,0,0,0);
+			vignette_noise_shader_update = true;
+		} else if(vignette_noise_shader_update){
 			//Set Values
 			shader_set_uniform_f(vignette_noise_shader_uniform_vignette_colour,
 									vignette_noise_colour_current[VignetteNoiseColour.red],

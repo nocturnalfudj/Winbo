@@ -1,9 +1,9 @@
 var _gui_width = display_get_gui_width();
 var _gui_height = display_get_gui_height();
-var _scale_x = _gui_width / 1920;
-var _scale_y = _gui_height / 1080;
+var _scale_x = min(_gui_width / 1920, _gui_height / 1080);
+var _scale_y = _scale_x;
 
-if(phase == OpeningCutscenePhase.interactive) {
+if(phase == OpeningCutscenePhase.interactive && o_input.tutorial_prompts) {
 	var _jump_y = _gui_height * 0.15;
 	var _move_y = _gui_height * 0.21;
 	var _shadow_x = 3 * _scale_x;

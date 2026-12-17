@@ -1,5 +1,6 @@
 var _gui_width = display_get_gui_width();
 var _gui_height = display_get_gui_height();
+var _scale = max(_gui_width / 1920, _gui_height / 1080);
 
 if(phase == TalismanGotPhase.fade_to_white){
 	draw_set_colour(c_white);
@@ -45,7 +46,8 @@ if(video_opened && (video_get_status() != video_status_closed)){
 }
 
 if(surface_exists(video_cache_surface)){
-	draw_surface_stretched(video_cache_surface, 0, 0, _gui_width, _gui_height);
+	draw_surface_stretched(video_cache_surface, (_gui_width-1920*_scale)*0.5,
+		(_gui_height-1080*_scale)*0.5, 1920*_scale, 1080*_scale);
 }
 else{
 	// Hold white until the decoder hands over its first frame (the video opens on white).
@@ -62,4 +64,4 @@ if(_frame > TALISMAN_GOT_LOOP_END){
 	_frame = TALISMAN_GOT_LOOP_START + ((_frame - TALISMAN_GOT_LOOP_START) mod (TALISMAN_GOT_LOOP_END + 1 - TALISMAN_GOT_LOOP_START));
 }
 draw_sprite_ext(talisman_sprite, _frame - TALISMAN_GOT_FIRST_FRAME, _gui_width * 0.5, _gui_height * 0.5,
-	2 * _gui_width / 3840, 2 * _gui_height / 2160, 0, c_white, 1);
+	_scale, _scale, 0, c_white, 1);

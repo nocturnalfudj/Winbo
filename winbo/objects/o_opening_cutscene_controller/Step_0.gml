@@ -268,6 +268,5 @@ if(phase == OpeningCutscenePhase.exit
 if(phase == OpeningCutscenePhase.title
 && (!title_card_enabled || title_elapsed >= title_duration)
 && !transition_requested) {
-	level_select_unlock("tutorial");
-	transition_requested = level_select_start("tutorial");
+	transition_requested = level_select_apply_transition(level_select_build_transition(room), false);
 }

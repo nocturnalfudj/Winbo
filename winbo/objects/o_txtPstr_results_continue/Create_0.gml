@@ -1,7 +1,7 @@
 // Inherit the parent event
 event_inherited();
 
-text_string = "CLICK TO CONTINUE";
+text_string = "CONFIRM TO CONTINUE";
 font = fnt_default_52;
 alignment_h = fa_center;
 alignment_v = fa_middle;

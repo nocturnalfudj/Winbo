@@ -34,7 +34,7 @@ if (_player_in_range && _player_instance != noone) {
 				_up_pressed = true;
 			}
 			
-			if (!_up_pressed && keyboard_check_pressed(vk_up)) {
+			if (!_up_pressed && win_arrow(vk_up,true)) {
 				_up_pressed = true;
 			}
 			

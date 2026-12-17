@@ -310,6 +310,7 @@ function player_gamestate_play(){
 
 	//Transform Update
 	transform_system_update();
+	if(spawn_draw_scale < 1) spawn_draw_scale = image_alpha;
 
 	//PFX System Execute
 	//pfx_system_execute();

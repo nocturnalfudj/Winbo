@@ -33,15 +33,10 @@ function ui_mouse_interaction() {
 			_x_gui_inv = _x_gui*gui_scale_inverse;
 			_y_gui_inv = _y_gui*gui_scale_inverse;
 		
-			#region Check if Mouse Moved to Show Crosshair
-				if((mouse_gui[_i].x != _x_gui) || (mouse_gui[_i].y != _y_gui)){
-					o_input.user[0].gamepad_using = false;
-					if((!IS_MOBILE) && ((o_master.dev_mode == false) ^^ (is_mouse_over_debug_overlay() == false))){
-						cursor_sprite = spr_crosshair;
-					}
-				}
-			#endregion
-			
+			if(mouse_gui[_i].x != _x_gui || mouse_gui[_i].y != _y_gui){
+				o_input.user[0].gamepad_using = false;
+			}
+
 			mouse_gui[_i].Set(_x_gui,_y_gui);
 			mouse_gui_scale_inverted[_i].Set(_x_gui_inv,_y_gui_inv);
 		#endregion

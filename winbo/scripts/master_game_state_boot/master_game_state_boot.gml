@@ -13,7 +13,7 @@ function master_game_state_boot() {
 	
 	//If Finished with Boot
 	if(_boot_finished){
-		if(INTRO_SKIP){
+		if(INTRO_SKIP || global.win_review){
 			//Go to Game Room
 			room_goto(r_loading_app);
 

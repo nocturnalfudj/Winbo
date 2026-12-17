@@ -1,3 +1,13 @@
+global.win_review = false;
+global.win_review_mode = "";
+for (var _arg=1; _arg<=parameter_count(); ++_arg) {
+    if (BUILD_TYPE_DEV && string_pos("-winreview=",parameter_string(_arg))==1) {
+        global.win_review_mode = string_delete(parameter_string(_arg),1,11);
+        global.win_review = array_contains(["flow","play","new","sizes","cold","film","title","route","display","respawn"],global.win_review_mode);
+    }
+}
+global.win_native_review = os_type == os_macosx && global.win_review
+    && !array_contains(["sizes","film","title"],global.win_review_mode);
 #region Build
 	#macro NAME				"Winbo"
 	#macro VERSION			"0.0.1"//GM_version
@@ -332,9 +342,9 @@ randomise();
 #endregion
 
 #region Save & Load
-	#macro SAVE_REFRESH true			//DANGEROUS - Setting to true will result in all saved data being overwritten with default data
-	#macro SAVE_REFRESH_PLAYER true	//DANGEROUS - Setting to true will result in all saved player data being overwritten with default data
-	#macro SAVE_REFRESH_SETTINGS true	//DANGEROUS - Setting to true will result in all saved settings data being overwritten with default data
+	#macro SAVE_REFRESH false
+	#macro SAVE_REFRESH_PLAYER false
+	#macro SAVE_REFRESH_SETTINGS false
 	
 	#macro SAVE_FILE_MASTER "master.save"
 	//save_map = ds_map_secure_load(SAVE_FILE_MASTER);

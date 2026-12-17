@@ -1,5 +1,12 @@
 //Game State Switch
-bg_anim_time_seconds += delta_time / 1000000;
+if (global.game_state != GameState.pause && global.game_state != GameState.os_paused) {
+	bg_anim_time_seconds += delta_time / 1000000;
+}
+
+if (win_retry_slot >= 0) {
+	win_retry_delay -= global.delta_time_factor;
+	if (win_retry_delay <= 0) win_save_boundary(win_slot(win_retry_slot));
+}
 
 	switch(global.game_state){
 		case GameState.start:
@@ -8,6 +15,9 @@ bg_anim_time_seconds += delta_time / 1000000;
 	
 	case GameState.play:
 		#region Player Respawn
+			// The transition owns the next spawn, including the fade from a
+			// bonus-room death. Do not consume the return point in the old room.
+			if (o_master.gameplay_loading_active) break;
 			if(instance_number(o_player) <= 0){
 				// Check if this is a level transition (don't deduct life)
 				if(level_transitioning){
@@ -30,11 +40,7 @@ bg_anim_time_seconds += delta_time / 1000000;
 				}
 				// Normal death - deduct life
 				else if(resource[Resource.winbo_lives][Team.player] > 1){
-					//Deduct a Life
-					resource[Resource.winbo_lives][Team.player] -= 1;
-					
-					//Track death
-					level_stat_add(LevelStat.deaths);
+					if (!win_respawn_locally()) break;
 					// Finish any enemy deaths still animating before consuming the room's list.
 					with(o_enemy){
 						if(state == EnemyState.death || state == EnemyState.destroy) instance_destroy();
@@ -63,21 +69,15 @@ bg_anim_time_seconds += delta_time / 1000000;
 				else{
 					//Trigger Gameover
 					game_state_set_target(GameState.gameover);
-					
-					//Reset Lives
-					//resource[Resource.winbo_lives][Team.player] = PLAYER_LIVES_DEFAULT
-					
-					//Reset Cash
-					//resource[Resource.cash][Team.player] = 0;
-					
-					//Reset Next Level
-					next_level = r_game_level_1;
 				}
 			}
 		#endregion
 		
 		//Increase Level Timer
-		level_timer += global.delta_time_factor / SECOND;
+		if (!level_transitioning) {
+			level_timer += global.delta_time_factor / SECOND;
+			if (win_active >= 0) win_slots[win_active].seconds += global.delta_time_factor / SECOND;
+		}
 	break;
 	
 	case GameState.stop:

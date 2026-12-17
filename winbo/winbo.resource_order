@@ -786,7 +786,6 @@
     {"name":"gamepad_connect_to_first_available_user","order":3,"path":"scripts/gamepad_connect_to_first_available_user/gamepad_connect_to_first_available_user.yy",},
     {"name":"gamepad_disconnect_all_from_user","order":5,"path":"scripts/gamepad_disconnect_all_from_user/gamepad_disconnect_all_from_user.yy",},
     {"name":"gamepad_disconnect_from_user","order":4,"path":"scripts/gamepad_disconnect_from_user/gamepad_disconnect_from_user.yy",},
-    {"name":"gamepad_draw_crosshair","order":2,"path":"scripts/gamepad_draw_crosshair/gamepad_draw_crosshair.yy",},
     {"name":"gamepad_rumble_update","order":1,"path":"scripts/gamepad_rumble_update/gamepad_rumble_update.yy",},
     {"name":"GoogleProductData","order":2,"path":"scripts/GoogleProductData/GoogleProductData.yy",},
     {"name":"grid_to_screen_y","order":1,"path":"scripts/grid_to_screen_y/grid_to_screen_y.yy",},

@@ -8,7 +8,6 @@ function audio_game_state_start() {
 		#endregion
 	#endregion
 
-	sound_list_clear_alarm_time = sound_list_clear_alarm_time_play;
 
 	#region Clear SFX Channel Sound List
 		var _lst,_gain_lst,_num;

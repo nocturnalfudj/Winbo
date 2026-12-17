@@ -232,17 +232,17 @@ function player_state_move(){
 	acceleration.AddMagnitudeDirection(INPUT_MOVE_ACCELERATION * input_move_magnitude, input_move_direction);
 
 	#region Arrow Input
-		if(keyboard_check(vk_up)){
+		if(win_arrow(vk_up)){
 			input_current[UserControl.jump] = true;
 		}
 
-		if(!player_look_arrow_keys_captured() && keyboard_check_pressed(vk_down)){
+		if(!player_look_arrow_keys_captured() && win_arrow(vk_down,true)){
 			input_current[UserControl.down] = true;
 		}
 
 		var _left_key, _right_key;
-		_left_key = !player_look_arrow_keys_captured() && keyboard_check_pressed(vk_left);
-		_right_key = !player_look_arrow_keys_captured() && keyboard_check_pressed(vk_right);
+		_left_key = !player_look_arrow_keys_captured() && win_arrow(vk_left,true);
+		_right_key = !player_look_arrow_keys_captured() && win_arrow(vk_right,true);
 
 		if(_left_key || _right_key){
 			input_current[UserControl.dash] = true;
@@ -388,10 +388,10 @@ function player_secret_idle_has_gameplay_input(){
 		return true;
 	}
 
-	return keyboard_check(vk_up)
-		|| keyboard_check_pressed(vk_down)
-		|| keyboard_check_pressed(vk_left)
-		|| keyboard_check_pressed(vk_right);
+	return win_arrow(vk_up)
+		|| win_arrow(vk_down,true)
+		|| win_arrow(vk_left,true)
+		|| win_arrow(vk_right,true);
 }
 
 function player_landing_smoke_update(){
@@ -704,7 +704,7 @@ function player_dive_spring_try_start(){
 	}
 
 	var _down_pressed;
-	_down_pressed = (input_current[UserControl.down] && !input_previous[UserControl.down]) || keyboard_check_pressed(vk_down);
+	_down_pressed = (input_current[UserControl.down] && !input_previous[UserControl.down]) || win_arrow(vk_down,true);
 
 	if(!_down_pressed || move_grounded || player_flourish_cancel_locked()){
 		return false;
@@ -835,7 +835,7 @@ function player_dive_spring_state_dive(){
 /// frame, a fresh Up press flips Winbo upright and hands him back to a normal fall.
 function player_dive_spring_cancel_try(){
 	var _up_pressed;
-	_up_pressed = (input_current[UserControl.up] && !input_previous[UserControl.up]) || keyboard_check_pressed(vk_up);
+	_up_pressed = (input_current[UserControl.up] && !input_previous[UserControl.up]) || win_arrow(vk_up,true);
 
 	if(!_up_pressed || move_grounded || (sprite_current != sprite_dive_spring) || image.is_playing_queued
 	|| (image.position < dive_spring_cancel_start_frame)){
@@ -850,7 +850,7 @@ function player_dive_spring_cancel_try(){
 	jump_float_requested = false;
 	// The arrow key counts as Jump in the move state; mark it held so the same
 	// press cannot also start a float on the next step.
-	if(keyboard_check(vk_up)){
+	if(win_arrow(vk_up)){
 		input_current[UserControl.jump] = true;
 	}
 	move_gravity.Copy(move_gravity_fall);
@@ -902,13 +902,13 @@ function player_dive_spring_state_impact(){
 function player_dive_spring_jump_pressed(){
 	return ((input_current[UserControl.jump] && !input_previous[UserControl.jump])
 		|| (input_current[UserControl.up] && !input_previous[UserControl.up])
-		|| keyboard_check_pressed(vk_up));
+		|| win_arrow(vk_up,true));
 }
 
 function player_dive_spring_jump_active(){
 	return input_current[UserControl.jump]
 		|| input_current[UserControl.up]
-		|| keyboard_check(vk_up);
+		|| win_arrow(vk_up);
 }
 
 function player_dive_spring_success_window_end(){
@@ -924,6 +924,22 @@ function player_dive_spring_resolve_jump_timing(){
 	}
 }
 
+// A single physical button can represent Jump and another action. Ignore
+// only that button, never a second mistimed press on either input device.
+function player_dive_spring_unrelated_press(_action){
+	if(!input_current[_action] || input_previous[_action]) return false;
+	if(!player_dive_spring_jump_pressed()) return true;
+
+	var _binding = user.control[_action].input;
+	var _key = _binding[Input.mouse_and_keyboard][InputProperty.key];
+	var _button = _binding[Input.gamepad][InputProperty.key];
+	var _keys = global.win_saved.keys;
+	var _pad = global.win_saved.pad;
+	if(_key != _keys[5] && _key != _keys[0] && input_check_keyboard_mouse(_key)) return true;
+	return user.input_device >= 0 && _button != _pad[5] && _button != _pad[0]
+		&& input_check_gamepad(user.input_device,_button);
+}
+
 function player_dive_spring_wrong_input_pressed(){
 	var _move_input_active, _move_input_previous_active;
 	_move_input_active = input_move_magnitude > dive_spring_move_input_threshold;
@@ -934,15 +950,15 @@ function player_dive_spring_wrong_input_pressed(){
 		return true;
 	}
 
-	if((input_current[UserControl.down] && !input_previous[UserControl.down]) || keyboard_check_pressed(vk_down)){
+	if((input_current[UserControl.down] && !input_previous[UserControl.down]) || win_arrow(vk_down,true)){
 		return true;
 	}
 
-	if((input_current[UserControl.left] && !input_previous[UserControl.left]) || keyboard_check_pressed(vk_left)){
+	if((input_current[UserControl.left] && !input_previous[UserControl.left]) || win_arrow(vk_left,true)){
 		return true;
 	}
 
-	if((input_current[UserControl.right] && !input_previous[UserControl.right]) || keyboard_check_pressed(vk_right)){
+	if((input_current[UserControl.right] && !input_previous[UserControl.right]) || win_arrow(vk_right,true)){
 		return true;
 	}
 
@@ -954,23 +970,10 @@ function player_dive_spring_wrong_input_pressed(){
 		return true;
 	}
 
-	if(input_current[UserControl.attack] && !input_previous[UserControl.attack]){
-		return true;
-	}
-
-	if(input_current[UserControl.interact] && !input_previous[UserControl.interact]){
-		return true;
-	}
-
-	if(input_current[UserControl.interact_equip] && !input_previous[UserControl.interact_equip]){
-		return true;
-	}
-
-	if(input_current[UserControl.run] && !input_previous[UserControl.run]){
-		return true;
-	}
-
-	return false;
+	return player_dive_spring_unrelated_press(UserControl.attack)
+		|| player_dive_spring_unrelated_press(UserControl.interact)
+		|| player_dive_spring_unrelated_press(UserControl.interact_equip)
+		|| player_dive_spring_unrelated_press(UserControl.run);
 }
 
 function player_dive_spring_state_spring(){
@@ -1213,15 +1216,15 @@ function player_dive_spring_float_cancel_update(){
 	// Only a fresh press counts as a cancel request: the launch key is usually
 	// still held during spring flight, and a stale hold must not interrupt the
 	// rotor arc now that cancels execute promptly.
-	if((input_current[UserControl.float] && !input_previous[UserControl.float]) || keyboard_check_pressed(vk_up)){
+	if((input_current[UserControl.float] && !input_previous[UserControl.float]) || win_arrow(vk_up,true)){
 		dive_spring_float_cancel_requested = !move_grounded && !player_ground_within(float_ground_clearance);
 	}
 }
 
 function player_dive_spring_dash_cancel_update(){
 	var _left_key, _right_key;
-	_left_key = keyboard_check_pressed(vk_left);
-	_right_key = keyboard_check_pressed(vk_right);
+	_left_key = win_arrow(vk_left,true);
+	_right_key = win_arrow(vk_right,true);
 
 	if(_left_key || _right_key){
 		input_current[UserControl.dash] = true;
@@ -1498,7 +1501,7 @@ function player_dive_spring_direction_held(){
 }
 
 function player_dive_spring_float_input_active(){
-	return input_current[UserControl.float] || keyboard_check(vk_up);
+	return input_current[UserControl.float] || win_arrow(vk_up);
 }
 
 function player_animation_frame_transfer(_target_sprite){
@@ -1714,7 +1717,7 @@ function player_air_sideways(){
 }
 
 function player_jump_float_active(){
-	return input_current[UserControl.jump] || input_current[UserControl.float] || keyboard_check(vk_up);
+	return input_current[UserControl.jump] || input_current[UserControl.float] || win_arrow(vk_up);
 }
 
 /// Query support below the feet, excluding side walls and a dropped platform.
@@ -1757,7 +1760,7 @@ function player_drop_through_available(){
 
 function player_drop_through_input_update(){
 	// Read the keyboard edge before Look; controller Down already comes from player_input.
-	if(player_drop_through_available() && player_look_keyboard_enabled() && keyboard_check_pressed(vk_down)){
+	if(player_drop_through_available() && player_look_keyboard_enabled() && win_arrow(vk_down,true)){
 		input_current[UserControl.down] = true;
 	}
 }
@@ -1780,7 +1783,7 @@ function player_jump_float_input_update(_ground_jump){
 	}
 	var _pressed = (input_current[UserControl.jump] && !input_previous[UserControl.jump])
 		|| (input_current[UserControl.float] && !input_previous[UserControl.float])
-		|| keyboard_check_pressed(vk_up);
+		|| win_arrow(vk_up,true);
 	// An early second press can be held through the apex. Holding takeoff never arms float.
 	if(_pressed && !_ground_jump && _clear){
 		jump_float_requested = true;

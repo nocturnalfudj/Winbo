@@ -1,6 +1,9 @@
 function master_game_state_stop() {
 	//Game State Change to Menu After One Step
 		if(global.game_state_one_step_complete){
+			// Menu actions normally save before fading. Direct stop requests
+			// also wait for a verified write before discarding the active file.
+			if (o_director.win_save_failed || !win_files_leave()) return;
 			for(var _i = 0; _i < array_length(gameplay_loading_groups_current); _i++){
 				texturegroup_unload_ags(gameplay_loading_groups_current[_i], true);
 			}

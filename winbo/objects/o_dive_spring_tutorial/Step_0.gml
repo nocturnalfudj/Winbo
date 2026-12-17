@@ -3,7 +3,7 @@ var _dt = global.delta_time_factor;
 var _should_show = (
 	(tutorial_phase == DiveSpringTutorialPhase.prompt_dive)
 	|| (tutorial_phase == DiveSpringTutorialPhase.prompt_jump)
-) && (global.game_state == GameState.play);
+) && (global.game_state == GameState.play) && o_input.tutorial_prompts;
 
 var _target_alpha = _should_show ? 1 : 0;
 if(overlay_alpha < _target_alpha) {

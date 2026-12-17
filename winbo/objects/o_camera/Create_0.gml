@@ -22,7 +22,10 @@ enum CameraAlarm{
 dimension_system_create();
 
 #region Settings
-	fullscreen = false;
+	fullscreen = os_type == os_macosx;
+	borderless = false;
+	colour_mode = 0;
+	reduce_motion = false;
 	vsync = false;
 	
 	#region Anti Aliasing
@@ -136,6 +139,9 @@ dimension_system_create();
 	
 	display_width = display_get_width();
 	display_height = display_get_height();
+	backing_width = 0;
+	backing_height = 0;
+	backing_stable = 0;
 	
 	#region Resolution Options
 		#macro RES_W 0
@@ -185,7 +191,7 @@ dimension_system_create();
 			
 			//CUSTOM RESOLUTION
 			if(resolution_slot_display == -1){
-				if(TESTING_MOBILE_ON_DESKTOP){
+				if(IS_MOBILE && TESTING_MOBILE_ON_DESKTOP){
 					camera_add_resolution(camera_get_intended_width(),camera_get_intended_height());
 					//Set Slot as Display Resolution Slot
 					resolution_slot_display = resolution_slot_count - 1;
@@ -522,6 +528,7 @@ transform_system_relative_enable();
 		vignette_noise_setting_set_current_target(2,1,0);
 		
 		//Shader Uniforms
+		colour_mode_uniform = shader_get_uniform(sh_vignette_noise, "u_colour_mode");
 		vignette_noise_shader_uniform_settings				= shader_get_uniform(sh_vignette_noise, "u_settings");
 		vignette_noise_shader_uniform_vignette_colour		= shader_get_uniform(sh_vignette_noise, "u_vignette_colour");
 		vignette_noise_shader_uniform_vignette_random_seed	= shader_get_uniform(sh_vignette_noise, "u_vignette_random_seed");

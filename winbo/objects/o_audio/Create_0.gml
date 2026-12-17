@@ -1,8 +1,5 @@
-enum AudioAlarm{
-	sfx_sound_list_clear
-}
-
 //Master Volume
+ui_cue = noone;
 volume_master = 1;
 volume_master_ini = volume_master;
 
@@ -34,6 +31,7 @@ prev_game_state = global.game_state;
 	enum AudioChannel{
 		music,
 		sfx,
+		ui,
 		
 		SIZE
 	}
@@ -47,18 +45,12 @@ prev_game_state = global.game_state;
 	}
 
 	for(var _i=0;_i<AudioChannel.SIZE;_i++){
-		channel[_i][AudioChannelProperty.volume] = 1;
+		channel[_i][AudioChannelProperty.volume] = _i == AudioChannel.ui ? 0.8 : 1;
 		channel[_i][AudioChannelProperty.volume_ini] = 1;
 		channel[_i][AudioChannelProperty.sound_list] = ds_list_create();
 		channel[_i][AudioChannelProperty.sound_gain_list] = ds_list_create();
 		channel[_i][AudioChannelProperty.sound_num] = 0;
 	}
-	
-	#macro AUDIO_SOUND_LIST_CLEAR_BATCH_SIZE 10
-	sound_list_clear_alarm_time_menu = SECOND * 10;
-	sound_list_clear_alarm_time_play = SECOND * 2;
-	sound_list_clear_alarm_time = sound_list_clear_alarm_time_menu;
-	alarm[AudioAlarm.sfx_sound_list_clear] = sound_list_clear_alarm_time;
 #endregion
 
 #region Save & Load

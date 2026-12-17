@@ -37,6 +37,8 @@ function director_room_enter_gameplay(_request) {
 			dive_spring_unlocked = true;
 		}
 
+		if (_request.player_spawn_context == PlayerSpawnContext.bonus_return) bonus_parent_restore();
+		if (_request.player_spawn_context != PlayerSpawnContext.bonus_start) bonus_parent_state = undefined;
 		director_spawn_player_all_joined(_request.player_spawn_context);
 
 		if(_request.player_spawn_context == PlayerSpawnContext.bonus_return){

@@ -3,6 +3,7 @@
 /// @param {string} _filename Path to the JSON file.
 /// @returns {struct|real} Decoded JSON data or -1 on failure.
 function load_json(_filename){
+	if (global.win_review) _filename = "review-" + _filename;
 	//If Game is Running in a Browser Return -1
 	if(os_browser != browser_not_a_browser)
 		return -1;
