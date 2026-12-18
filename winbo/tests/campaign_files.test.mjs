@@ -30,8 +30,8 @@ function campaign() {
   }));
   const stats = {};
   const director = {
-    talisman_count: 14,
-    talisman_found: Array(14).fill(false),
+    talisman_count: 16,
+    talisman_found: Array(16).fill(false),
     resource: [[2], [0]],
     level_timer: 0,
     level_score_config: {
@@ -331,21 +331,58 @@ test("cleared talisman rooms stay closed and a bonus death costs one life on ret
   assert.equal(d.resource[0][0], 1);
 });
 
-test("file totals count each completed score once and exclude spending currency", () => {
+test("v1 banks gain two empty talismans without invalidating the recovery generation", () => {
+  const g = campaign();
+  const old = g.win_new_slot(0);
+  Object.assign(old, { version: 1, generation: 1, date: "07/03/2026", occupied: true,
+    seconds: 912, found: Array(14).fill(true), talismans: 14 });
+  const path = g.win_file_path(0, 1);
+  const write = () => {
+    const payload = JSON.stringify(old);
+    g.files.set(path, g.sha1_string_utf8(payload) + payload);
+  };
+  write();
+  const original = g.files.get(path);
+  const slot = g.director_load(0);
+  assert.equal(slot.version, 2);
+  assert.equal(slot.seconds, 912);
+  assert.deepEqual(slot.found, [...old.found, false, false]);
+  assert.equal(g.files.get(path), original);
+  slot.found[14] = slot.found[15] = true;
+  slot.talismans = 16;
+  g.torn = true;
+  assert.equal(g.director_save(slot), false);
+  assert.equal(g.director_load(0).talismans, 14);
+  g.torn = false;
+  assert.ok(g.director_save(slot));
+  assert.equal(g.director_load(0).talismans, 16);
+  assert.equal(g.files.get(path), original);
+  for (const [version, count] of [[1, 13], [1, 15], [1, 16], [2, 14], [2, 17]]) {
+    Object.assign(old, { version, found: Array(count).fill(true), talismans: count });
+    write();
+    assert.equal(g.win_read_bank(0, 1), g.noone);
+  }
+});
+
+test("file selection reflects saved progress and stays complete after the demo loops", () => {
   const g = campaign();
   assert.ok(g.win_slot_start(0));
   const slot = g.win_slot(0);
-  assert.equal(g.win_slot_score(slot), 0);
+  assert.equal(g.win_level_label(slot.destination), "Intro");
+  assert.equal(g.win_level_label("level_0"), "Deforest Station");
+  assert.equal(g.win_level_label("level_1"), "Base in the Basin");
+  assert.equal(g.win_slot_complete(slot), false);
   g.o_director.resource[1][0] = 5000;
   for (const from of [0, 1, 2, 3, 2, 4, 2, 3]) {
     g.room = from;
+    if (from === 4) assert.equal(g.win_slot_complete(slot), false);
     g.stats.enemies_defeated_melee = from;
     assert.ok(g.level_select_apply_transition(g.level_select_build_transition(from), false));
   }
   assert.equal(slot.cash, 5000);
-  assert.equal(g.win_slot_score(g.director_load(0)), 77 + 81 + 83);
-  slot.levels[3].record = 999999;
-  assert.equal(g.win_slot_score(slot), 999999);
+  const saved = g.director_load(0);
+  assert.ok(g.win_slot_complete(saved));
+  assert.deepEqual(saved.levels.filter(l => l.record >= 0).map(l => l.record), [77, 81, 83]);
 });
 
 test("live earnings exclude result bonuses and both scores respect six-digit bounds", () => {

@@ -87,6 +87,8 @@ function options() {
     vk_pageup: 33, vk_pagedown: 34, vk_backspace: 8, vk_tab: 9, vk_delete: 46, vk_escape: 27,
     vk_enter: 13, vk_f1: 112, vk_f12: 123, vk_control: 17, vk_alt: 18,
     variable_clone: structuredClone,
+    array_equals: (a, b) => a.length === b.length && a.every((v, i) => b[i] === v),
+    vk_shift: 16, vk_space: 32,
     json_stringify: JSON.stringify,
     string: String,
     round: Math.round,
@@ -101,6 +103,7 @@ function options() {
   runFunctions(ctx, source,
     /^function win_(?:options_(?:open|dirty|preview|cancel|group|defaults|rows|update|set|change|apply)|opt_\w+|bind_\w+|binding_\w+|key_is_mouse|control|pad_shortcut|pad_hint|action_\w+|arrow|display_\w+)\(/
   );
+  runFunctions(ctx, script("win_draw"), /^function win_pad_cell\(/);
   ctx.win_options_open();
   ctx.win_options_preview();
   return ctx;
@@ -205,7 +208,7 @@ test("holds repeat the selected mapping, arrows only yield when explicitly bound
 
 test("cancel capture with the indicated pad button, View, Esc, disconnect or timeout", () => {
   const c = options();
-  assert.equal(c.win_pad_hint(7), "B");
+  assert.equal(c.win_pad_hint(7), 1);
   for (const action of [
     () => c.pad.add(c.gp_face2),
     () => c.pad.add(c.gp_select),
@@ -222,7 +225,7 @@ test("cancel capture with the indicated pad button, View, Esc, disconnect or tim
     assert.equal(c.win_options_dirty(), false);
   }
   c.win_pad_is_ps = () => true;
-  assert.equal(c.win_pad_hint(7), "Circle");
+  assert.equal(c.win_pad_hint(7), 17);
   c.win_bind_start(5, true);
   c.pad.add(c.gp_face2);
   assert.equal(c.win_bind_poll(), "cancel");
@@ -230,9 +233,9 @@ test("cancel capture with the indicated pad button, View, Esc, disconnect or tim
   c.win_bind_start(4, true);
   c.pad.add(8);
   assert.equal(c.win_bind_poll(), "done");
-  assert.equal(c.win_pad_hint(7), "Circle"); // draft still pending
+  assert.equal(c.win_pad_hint(7), 17); // draft still pending
   c.win_options_apply();
-  assert.equal(c.win_pad_hint(7), "Share");
+  assert.equal(c.win_pad_hint(7), 24);
 });
 
 test("Float retains D-pad Up by default and follows an explicit Jump change", () => {
@@ -319,21 +322,33 @@ test("unplugging the active pad hands both menus and gameplay to the remaining p
 
 test("opening prompts follow the live device, never an unapplied draft or a disconnected pad", () => {
   const c = options();
-  const setup = readFileSync(fileURLToPath(
-    new URL("../objects/o_opening_cutscene_controller/Create_0.gml", import.meta.url)), "utf8");
-  runInNewContext(setup.slice(setup.indexOf("opening_cutscene_prompt_update ="),
-    setup.indexOf("transition_requested = false;")), c);
+  let drawn, backing;
+  Object.assign(c, {
+    WIN_DARK: 1, c_white: 2,
+    draw_get_colour: () => 2, draw_get_alpha: () => 1,
+    draw_set_colour() {}, draw_set_alpha() {}, win_box(...args) { backing = args.at(-1); },
+    win_prompt_cell: cell => { drawn = cell; },
+    sprite_get_height: () => 64, sprite_get_width: () => 64, max: Math.max,
+    draw_sprite_ext: sprite => { drawn = sprite; },
+  });
+  runFunctions(c, source, /^function win_prompt_badge\(/);
+  const jump = () => { c.win_prompt_badge(5, 0, 0, 64, 1); return drawn; };
   c.global.win_gamepad = true;
   c.win_bind_try(5, true, 9);
-  c.opening_cutscene_prompt_update();
-  assert.equal(c.prompt_jump_label, "A");
+  assert.equal(jump(), 0); // Xbox A until Apply
+  assert.equal(backing, c.WIN_DARK);
   c.win_options_apply();
-  c.opening_cutscene_prompt_update();
-  assert.equal(c.prompt_jump_label, "RS");
+  assert.equal(jump(), 11); // Right stick
+  c.win_pad_is_ps = () => true;
+  assert.equal(jump(), 27); // R3
   c.global.gamepad_device_ui_control = -1;
-  c.opening_cutscene_prompt_update();
-  assert.equal(c.prompt_jump_label, c.global.win_saved.keys[5]);
-  assert.equal(c.prompt_use_sprites, false);
+  assert.equal(jump(), 70); // W on disconnect
+  assert.equal(backing, c.c_white);
+  for (const [key, cell] of [[65, 48], [90, 73], [48, 74], [57, 83], [105, 83],
+    [c.mb_left, 45], [c.mb_right, 46], [c.mb_middle, 47], [522, 105]]) {
+    c.global.win_saved.keys[5] = key;
+    assert.equal(jump(), cell);
+  }
 });
 
 test("Retina native follows the stable Mac drawable and preserves an explicit lower resolution", () => {
@@ -399,6 +414,8 @@ function menus() {
     GameState: { menu: 1, pause: 2, gameover: 3 },
     BUILD_TYPE_DEV: false, vk_shift: 16, delta_time: 16667,
     win: { host: 1, bottom: 0, edge: 0, held: 0, switches: Array(10), closing: "", mx: -1, my: -1 },
+    abs: Math.abs, gp_axisrv: 3, gamepad_axis_value: () => 0,
+    array_pop: (a) => a.pop(),
     win_ui_sound: () => {}, win_slot: () => ({ occupied: true }),
     win_files_leave: () => true,
     mouse_check_button_pressed: (button) => c.button === button,
@@ -411,7 +428,7 @@ function menus() {
     lerp: (a, b, t) => a + (b - a) * t,
   });
   runFunctions(c, script("win_ui").replaceAll(" div ", " / "), /^function win_(?!ui_init|ui_step|measure)/);
-  runFunctions(c, script("win_settings"), /^function win_(settings_(leave|rows|reset|layout|move|input|defaults_hint)|setting_action|tab)\(/);
+  runFunctions(c, script("win_settings"), /^function win_(settings_(leave|rows|reset|layout|move|input|feedback|footer)|setting_action|tab|tab_hit|apply_box)\(/);
   runFunctions(c, script("win_draw"), /^function win_hint_width\(/);
   c.win_page("home");
   c.press = (key, button, point) => {
@@ -421,6 +438,7 @@ function menus() {
     if (point) [c.win.mx, c.win.my, c.button] = [...point, c.mb_left];
     c.win_layout();
     c.win_dispatch(!!point, 1 / 60);
+    if (c.win.page === "settings") c.win_settings_feedback(1 / 60);
     c.button = 0;
     c.key.clear();
     c.pad.clear();
@@ -506,4 +524,103 @@ test("unsaved pause and Game Over exits stay interactive until the save succeeds
     leave();
     assert.equal(c.win.closing, "menu");
   }
+});
+
+test("starting an empty slot waits for confirmation and cancelling never writes", () => {
+  const c = menus();
+  const starts = [];
+  c.win_slot = () => ({ occupied: false, damaged: false });
+  c.win_slot_start = i => { starts.push(i); return true; };
+  c.win_page("files", 2);
+  c.press(c.vk_enter);
+  assert.equal(c.win.modal, "open");
+  c.press(c.vk_escape);
+  c.press(c.vk_delete);
+  assert.equal(c.win.modal, "");
+  assert.deepEqual(starts, []);
+  c.press(null, null, [1400, 500]);
+  assert.equal(c.win.modal, "open");
+  c.press(c.vk_enter);
+  assert.deepEqual(starts, [2]);
+});
+
+test("Apply appears on edits, retries a failed write and keeps pause settings open", () => {
+  const c = menus();
+  c.win.host = c.GameState.pause;
+  c.win_page("settings");
+  c.win_layout();
+  assert.equal(c.win.boxes.length, c.win.rows.length);
+  c.press(c.vk_left);
+  assert.equal(c.win.boxes.length, c.win.rows.length + 1);
+  c.press(null, c.gp_padu);
+  assert.equal(c.win.focus, c.win.rows.length);
+  c.win_options_store = () => false;
+  c.press(null, c.gp_face1);
+  assert.ok(c.win_options_dirty());
+  assert.match(c.win.notice, /could not be saved/);
+  c.win_options_store = () => true;
+  c.press(null, null, [900, 1000]);
+  assert.equal(c.win_options_dirty(), false);
+  assert.equal(c.win.page, "settings");
+  assert.equal(c.win.boxes.length, c.win.rows.length);
+  assert.equal(c.win.focus, 0);
+  c.press(c.vk_escape);
+  assert.equal(c.win.page, "pause");
+});
+
+test("mouse Apply returns to the edited row and clears its own highlight", () => {
+  const c = menus();
+  c.win_page("settings");
+  c.press(null, null, [240, 380]); // Reduced motion
+  assert.equal(c.win.focus, 1);
+  assert.equal(c.global.win_motion, false);
+  c.win.hover[c.win.rows.length] = 1;
+  c.press(null, null, [910, 1000]);
+  assert.equal(c.win.focus, 1);
+  assert.equal(c.win.hover[c.win.rows.length], 0);
+  assert.equal(c.win_options_dirty(), false);
+});
+
+test("Large controls leave room for the focus outline above and below Dash and Jump", () => {
+  const c = menus();
+  c.win_page("settings");
+  c.win.bottom = -40;
+  c.win_options_change(0, 0, -1);
+  c.win_tab(3);
+  const boxes = c.win.boxes;
+  for (const [a, b] of [[1, 4], [4, 5], [5, 10], [9, 10]]) {
+    assert.ok(boxes[b].yy - boxes[a].yy - boxes[a].hh >= 16);
+  }
+  for (const row of [5, 9]) {
+    c.win.focus = row;
+    c.press(null, c.gp_padd);
+    assert.equal(c.win.focus, 10);
+    c.press(null, c.gp_padu);
+    assert.equal(c.win.focus, row);
+  }
+});
+
+test("credits scroll independently, clamp to both ends and reset on re-entry", () => {
+  const c = menus();
+  c.win_page("credits");
+  c.global.win_motion = false;
+  c.press(c.vk_pagedown);
+  assert.equal(c.win.credit_y, 454);
+  const back = c.win.boxes[0];
+  c.mouse_wheel_down = () => true;
+  c.press();
+  assert.equal(c.win.credit_y, 454);
+  c.mouse_wheel_down = () => false;
+  c.gamepad_axis_value = () => -1;
+  c.press();
+  assert.ok(c.win.credit_y < 454);
+  c.press(c.vk_pageup);
+  assert.equal(c.win.credit_y, 0);
+  assert.deepEqual(c.win.boxes[0], back);
+  c.press(null, null, [40, 1000]);
+  assert.equal(c.win.credit_y, 454);
+  c.press(c.vk_escape);
+  assert.equal(c.win.page, "home");
+  c.win_activate();
+  assert.equal(c.win.credit_y, 0);
 });

@@ -79,7 +79,10 @@ function win_options_open() {
 }
 
 function win_options_dirty() {
-    return json_stringify(global.win_edit) != json_stringify(global.win_saved);
+    var _edit=global.win_edit, _saved=global.win_saved;
+    return !array_equals(_edit.gameplay,_saved.gameplay) || !array_equals(_edit.video,_saved.video)
+        || !array_equals(_edit.mix,_saved.mix) || !array_equals(_edit.keys,_saved.keys)
+        || !array_equals(_edit.pad,_saved.pad);
 }
 
 function win_options_preview() {
@@ -613,9 +616,7 @@ function win_pad_shortcut(_index) {
 
 function win_pad_hint(_index) {
     var _shortcut = win_pad_shortcut(_index);
-    if (_shortcut == gp_face1) return win_pad_is_ps() ? "Cross" : "A";
-    if (_shortcut == gp_face2) return win_pad_is_ps() ? "Circle" : "B";
-    return win_binding_name(_index,true,true);
+    return win_pad_cell(_shortcut==noone?global.win_saved.pad[_index]:_shortcut);
 }
 
 function win_action_read(_action,_edge) {
@@ -671,16 +672,83 @@ function win_rumble(_seconds) {
     gamepad_set_vibration(_device,0.42,0.28);
 }
 
-/// Inline keycaps for dialogue and instruction text. Xbox controllers use the
-/// button name rather than a PlayStation glyph for the same hardware index.
+function win_binding_cell(_binding,_pad,_live) {
+    var _bindings=_live?global.win_saved:global.win_edit;
+    if (_pad) return win_pad_cell(_bindings.pad[_binding]);
+    var _key=_bindings.keys[_binding];
+    // The last eight rows hold A-Z, digits and the remaining bindable keys
+    // in the same keycode order as input_kb_sprites.
+    if (_key>=65 && _key<=90) return 48+_key-65;
+    if (_key>=48 && _key<=57) return 74+_key-48;
+    if (_key>=96 && _key<=105) return 74+_key-96;
+    switch (_key) {
+        case vk_enter: return 32;
+        case vk_escape: return 33;
+        case vk_delete: return 34;
+        case vk_backspace: return 35;
+        case vk_tab: return 36;
+        case vk_shift: return 37;
+        case vk_control: return 38;
+        case vk_alt: return 39;
+        case vk_space: return 40;
+        case vk_up: return 41;
+        case vk_down: return 42;
+        case vk_left: return 43;
+        case vk_right: return 44;
+        case mb_left: return 45;
+        case mb_right: return 46;
+        case mb_middle: return 47;
+        case 12: case 144: return 84;
+        case 20: return 85;
+        case vk_pageup: return 86;
+        case vk_pagedown: return 87;
+        case 35: return 88;
+        case 36: return 89;
+        case 45: return 90;
+        case 91: return 91;
+        case 106: case 356: return 92;
+        case 107: return 93;
+        case 109: return 94;
+        case 111: case 191: return 95;
+        case 186: return 96;
+        case 219: return 97;
+        case 220: return 98;
+        case 221: return 99;
+        case 350: return 100;
+        case 487: return 101;
+        case 488: return 102;
+        case 490: return 103;
+        case 491: return 104;
+        case 522: return 105;
+        case 160: case 161: return 37;
+        case 162: case 163: return 38;
+        case 164: case 165: return 39;
+    }
+    return -1;
+}
+
 function win_prompt_badge(_binding,_cx,_cy,_size,_alpha) {
-    var _sprite = win_binding_glyph(_binding,global.win_gamepad,true);
+    var _pad=global.win_gamepad && global.gamepad_device_ui_control>=0;
+    var _cell=win_binding_cell(_binding,_pad,true);
+    if (_cell>=0) {
+        // The atlas cuts the lettering out of each key. Give gameplay
+        // prompts a solid backing so scenery cannot show through the glyph.
+        var _ink=draw_get_colour(), _opacity=draw_get_alpha();
+        draw_set_alpha(_alpha);
+        if (_cell<4) win_box(_cx-_size*0.34,_cy-_size*0.34,_size*0.68,_size*0.68,_size*0.34,WIN_DARK);
+        else win_box(_cx-_size*0.46,_cy-_size*0.46,_size*0.92,_size*0.92,_size*0.18,c_white);
+        draw_set_colour(_ink);
+        draw_set_alpha(_opacity);
+        win_prompt_cell(_cell,_cx,_cy,_size,WIN_DARK,_alpha);
+        return;
+    }
+    var _sprite = win_binding_glyph(_binding,_pad,true);
     if (_sprite != noone) {
         var _scale = _size / max(1,sprite_get_height(_sprite),sprite_get_width(_sprite));
         draw_sprite_ext(_sprite,0,_cx,_cy,_scale,_scale,0,c_white,_alpha);
         return;
     }
-    var _text = win_binding_name(_binding,global.win_gamepad,true);
+    var _text = win_binding_name(_binding,_pad,true);
     var _old_font = draw_get_font(), _old_h = draw_get_halign(), _old_v = draw_get_valign();
     var _old_alpha = draw_get_alpha(), _old_colour = draw_get_colour();
     draw_set_font(fnt_presence_dialogue_43);

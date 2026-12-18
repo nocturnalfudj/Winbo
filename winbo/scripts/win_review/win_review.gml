@@ -27,6 +27,7 @@ function win_review_step() {
     if (_t==10 && !global.win_native_review) { with(o_camera) camera_apply_resolution(1920,1080); }
     if (_t mod 300==0) show_debug_message("WIN_PHASE "+string(win.review_phase)+" "+string(win.wait)+" "+string(global.game_state)+" "+room_get_name(room));
     if (_t>(_mode=="route"?10000:2600)) { show_debug_message("REVIEW TIMEOUT "+string(win.review_phase)+" "+room_get_name(room)+" "+string(global.game_state)+" "+win.notice);game_end();return; }
+    if (_mode=="feedback") {win_review_feedback(_t);return;}
     if (_mode=="route") {win_review_route();return;}
     if (_mode=="respawn") {win_review_respawn();return;}
     if (_mode=="title") {
@@ -39,10 +40,14 @@ function win_review_step() {
         return;
     }
     if (_mode=="new") {
-        if (_t==26) {win_activate();win.focus=1;}
-        if (_t==48) {win_activate();show_debug_message("NEW "+string(o_director.win_active));}
+        if (_t==26) {
+            if (win_slot(1).occupied) win_slot_delete(1);
+            win_activate();win.focus=1;
+        }
+        if (_t==48) {win_activate();win_choose();show_debug_message("NEW "+string(o_director.win_active));}
         if (global.game_state==GameState.play && !o_master.gameplay_loading_active && o_master.screen_fade_alpha==0) {
             if (room==r_opening_cutscene) {
+                if (o_opening_cutscene_controller.prompt_elapsed<1.5) return;
                 if (++win.wait==25) win.snap="newopening";
                 if (win.wait==30) {level_select_apply_transition(level_select_build_transition(room),false);win.wait=0;}
             } else if (room==r_tutorial) {
@@ -409,4 +414,65 @@ function win_review_route() {
         default: level_select_apply_transition(level_select_build_transition(room),false);break;
     }
     win.review_phase++;
+}
+
+/// Capture the menu revisions using isolated review slots and preferences.
+function win_review_feedback(_t) {
+    switch (_t) {
+        case 20: win_page("credits"); break;
+        case 45: win.snap="creditstop"; break;
+        case 46: win.credit_target=454; global.win_scale=0.85; break;
+        case 85: win.snap="creditsbottom"; break;
+        case 86:
+            win_options_preview();win_page("settings");win_tab(1);
+            win_options_change(1,1,global.win_edit.video[3]>50?-1:1);
+            break;
+        case 88: win_back();break;
+        case 107: win.snap="pending";break;
+        case 108: win_back();break;
+        case 112: win.tab_hover[0]=1;win.snap="edited";break;
+        case 113: win_settings_move(0,-1);win_activate();break;
+        case 135:
+            if (win_options_dirty() || win.page!="settings" || win.focus!=0) show_debug_message("WIN_ERROR apply");
+            win.snap="applied";break;
+        case 136: win_tab(3);win.pad=false;win.input_pinned=true;break;
+        case 149: win.snap="keyboard";break;
+        case 150:
+            win.pad=true;win.focus=4;
+            global.win_edit.video[2]=2;win_options_preview();break;
+        case 161: win.snap="bindings";break;
+        case 162:
+            win_options_cancel();win_page("files");
+            for (var _i=0; _i<3; ++_i) if (win_slot(_i).occupied) win_slot_delete(_i);
+            break;
+        case 188: win.snap="blank";break;
+        case 189: win_activate();break;
+        case 209: win.snap="newfile";break;
+        case 210:
+            win_back();
+            if (win_slot(0).occupied) show_debug_message("WIN_ERROR unexpected creation");
+            var _intro=win_slot(0);
+            _intro.occupied=true;
+            break;
+        case 213: win.snap="introfile"; break;
+        case 214:
+            win_review_seed(0);
+            win_review_seed(1);
+            var _second=win_slot(1);
+            _second.destination="level_1";
+            _second.levels[4].unlocked=true;
+            win_review_seed(2);
+            var _third=win_slot(2);
+            _third.levels[4].completed=true;
+            _third.spares=99;
+            _third.found=array_create(o_director.talisman_count,true);
+            _third.talismans=o_director.talisman_count;
+            break;
+        case 235: win.snap="progress"; break;
+        case 236: win.focus=0;win_activate();win_choose();break;
+    }
+    if (global.game_state==GameState.play && !o_master.gameplay_loading_active && o_master.screen_fade_alpha==0) {
+        if (++win.wait==42) win.snap="scorebar";
+        if (win.wait==48) {show_debug_message("FEEDBACK PASS");game_end();}
+    }
 }

@@ -71,11 +71,11 @@ function win_outline_text(_x,_y,_str,_size,_colour,_stroke,_width) {
     win_text(_x,_y,_str,_size,_colour);
 }
 
-function win_button(_b,_label,_heat,_pressed=false,_disabled=false) {
+function win_button(_b,_label,_heat,_pressed=false,_disabled=false,_idle_ink=$007fc1) {
     var _x=_b.xx,_y=_b.yy,_w=_b.ww,_h=_b.hh;
     var _shade=_disabled?$a1a1a1:merge_colour($009cdd,WIN_ORANGE,_heat);
     var _colour=_disabled?merge_colour($bfbfbf,$d7d7d7,_heat):merge_colour(WIN_ORANGE,WIN_LIGHT,_heat);
-    var _ink=_disabled?$6f6f6f:merge_colour($007fc1,WIN_INK,_heat);
+    var _ink=_disabled?$6f6f6f:merge_colour(_idle_ink,WIN_INK,_heat);
     var _lip=round(lerp(8,12,_heat)*_h/96);
     if (_pressed && !_disabled) {_colour=c_white;_ink=WIN_YELLOW;_lip=4;}
     if (_heat>0.02) {
@@ -90,7 +90,7 @@ function win_button(_b,_label,_heat,_pressed=false,_disabled=false) {
     win_text(_x+_w/2,_y+_h/2,_label,_w<400?30:40,_ink);
 }
 
-function win_hint_width(_key,_label) {
+function win_hint_width(_label) {
     switch (_label) {
         case "Defaults": return 224;
         case "Back": return 168;
@@ -98,20 +98,48 @@ function win_hint_width(_key,_label) {
     }
 }
 
-function win_hint(_x,_y,_key,_label,_enabled=true) {
-    var _a=draw_get_alpha(), _w=win_hint_width(_key,_label);
+// Kenney atlas, in win_pad_keys order. The first two rows are Xbox,
+// the next two PlayStation, then the dedicated keyboard and mouse prompts.
+function win_pad_cell(_button) {
+    for (var _i=0; _i<array_length(global.win_pad_keys); ++_i) {
+        if (global.win_pad_keys[_i]==_button) return _i+(win_pad_is_ps()?16:0);
+    }
+    return -1;
+}
+
+function win_prompt_cell(_cell,_cx,_cy,_size,_ink,_alpha) {
+    var _scale=_size/128;
+    // Preserve the red direction and mouse indicators on light backgrounds.
+    var _direction=(_cell>=12 && _cell<16) || (_cell>=28 && _cell<32);
+    var _mouse=_cell>=45 && _cell<=47;
+    if ((_direction || _mouse) && _ink==WIN_DARK) {
+        var _old=draw_get_colour(),_a=draw_get_alpha();
+        draw_set_alpha(_alpha);
+        win_box(_cx-_size*0.46,_cy-_size*0.46,_size*0.92,_size*0.92,_size*0.18,WIN_DARK);
+        draw_set_colour(_old);
+        draw_set_alpha(_a);
+        _ink=c_white;
+    }
+    var _colour=(_cell<4 || _mouse)?c_white:_ink;
+    draw_sprite_part_ext(spr_win_prompts,0,(_cell mod 8)*128,(_cell div 8)*128,128,128,
+        _cx-_size/2,_cy-_size/2,_scale,_scale,_colour,_alpha);
+}
+
+function win_hint(_x,_y,_label,_enabled=true) {
+    var _a=draw_get_alpha(), _w=win_hint_width(_label);
     draw_set_alpha(_a*(_enabled?1:0.5));
     win_pill(_x,_y-30,_w,60,WIN_DARK);
-    draw_set_font(fnt_win_bold);
-    var _width=_w-42-string_width(_label)/3;
-    if (_key=="Backspace") {
-        // Use the recognised backspace symbol even at the compact header size.
-        win_art(Keyboard_Black_Backspace_Alt,_x+12+_width/2-29,_y-29,58,58);
-    } else {
-        win_box(_x+12,_y-21,_width,42,9,$a5888c);
-        var _size=min(24,(_width-8)*96/max(1,string_width(_key)));
-        win_text(_x+12+_width/2,_y,_key,_size,WIN_DARK);
+    var _cell=32;
+    switch (_label) {
+        case "Back": _cell=33; break;
+        case "Delete": _cell=34; break;
+        case "Defaults": _cell=35; break;
     }
+    if (global.win_gamepad) {
+        if (_label=="Defaults" || _label=="Delete") _cell=win_pad_cell(gp_face4);
+        else _cell=win_pad_hint(_label=="Back"?7:6);
+    }
+    win_prompt_cell(_cell,_x+36,_y,56,c_white,draw_get_alpha());
     win_text(_x+_w-18,_y,_label,32,c_white,fa_right);
     draw_set_alpha(_a);
 }
@@ -124,7 +152,7 @@ function win_number(_v) {
 
 function win_clock(_time) {
     var _n=floor(_time);
-    return string(_n div 3600)+":"+string_copy(string(((_n div 60) mod 60)+100),2,2)
+    return (_n<36000?"0":"")+string(_n div 3600)+":"+string_copy(string(((_n div 60) mod 60)+100),2,2)
         +":"+string_copy(string((_n mod 60)+100),2,2);
 }
 
@@ -154,37 +182,51 @@ function win_files_draw() {
     draw_set_colour(WIN_MUTED);
     draw_rectangle(-win.edge,-win.bottom,1920+win.edge,1080+win.bottom,false);
     draw_set_alpha(_a);
-    var _art=[spr_win_file1,spr_win_file2,spr_win_file3];
+    var _numbers=[spr_win_file1,spr_win_file2,spr_win_file3];
     for (var _i=0; _i<3; ++_i) {
         var _x=192+528*_i,_slot=win_slot(_i),_cx=_x+252,_y=216;
         var _used=_slot.occupied && !_slot.damaged;
+        var _clear=_used && win_slot_complete(_slot);
+        var _intro=_slot.destination=="opening_cutscene";
         draw_set_alpha(_a*win.hover[_i]);
         win_box(_x-12,_y-12,528,672,60,c_white);
         draw_set_alpha(_a);
-        win_pattern_box(_x,_y,504,648,48,1);
-        win_box(_x+24,_y+24,456,600,30,WIN_YELLOW);
-        win_art(_used?_art[_i]:spr_win_new,_x+24,_y+48,456,288);
-        win_pill(_x,_y,96,96,WIN_DARK);
-        win_text(_x+48,_y+48,string(_i+1),68,_used?WIN_YELLOW:WIN_MUTED);
+        win_pattern_box(_x,_y,504,648,48,_used?1:4);
+        win_box(_x+24,_y+24,456,600,24,_used?(_clear?$f77bff:WIN_YELLOW):WIN_INK);
+        var _art=spr_win_new;
+        if (_clear) _art=spr_win_clear;
+        else if (_used) {
+            switch (_slot.destination) {
+                case "tutorial": _art=spr_win_tutorial; break;
+                case "presence": _art=spr_win_presence; break;
+                case "level_0": _art=spr_win_forest; break;
+                case "level_1": _art=spr_win_basin; break;
+                default: _art=_numbers[_i]; break;
+            }
+        }
+        win_art(_art,_x+24,_y+36,456,288);
+        win_pill(_x-24,_y-24,104,104,_used?WIN_YELLOW:WIN_MUTED);
+        win_pill(_x-20,_y-20,96,96,WIN_DARK);
+        win_text(_x+28,_y+28,string(_i+1),68,_used?WIN_YELLOW:WIN_MUTED);
         if (!_used) {
             win_text(_cx,_y+480,_slot.damaged?"Damaged file":"New Game",44,WIN_MUTED);
             continue;
         }
-        win_text(_cx,_y+384,"Winbo "+chr(35)+string(_i+1),36,$4c2c30);
-        win_art(spr_win_face,_x+132,_y+422,48,58);
-        win_text(_x+185,_y+451,"x"+string(_slot.spares),44,WIN_PURPLE,fa_left);
-        win_art(spr_win_tally,_x+268,_y+423,46,57);
-        win_text(_x+319,_y+451,"x"+string(_slot.talismans),44,WIN_PURPLE,fa_left);
-        win_art(spr_win_cash,_cx-100,_y+494,52,52);
-        win_text(_cx-36,_y+520,win_number(win_slot_score(_slot)),36,WIN_PURPLE,fa_left,fa_middle,fnt_win_regular);
+        win_text(_cx,_y+376,"Winbo "+chr(35)+string(_i+1),40,WIN_DARK);
+        win_art(spr_win_face,_x+44,_y+416,48,58);
+        win_text(_x+98,_y+445,_intro?"--":"x"+string(_slot.spares),36,WIN_PURPLE,fa_left);
+        win_art(spr_win_tally,_x+217,_y+417,46,57);
+        win_text(_x+270,_y+445,_intro?"--":"x"+string(_slot.talismans)+" / "+string(o_director.talisman_count),36,WIN_PURPLE,fa_left);
+        if (_clear) {
+            win_box(_x+24,_y+484,456,60,0,$c335ca);
+            win_text(_cx,_y+514,"Complete",36,c_white);
+        } else win_text(_cx,_y+514,win_level_label(_slot.destination),36,WIN_PURPLE,fa_center,fa_middle,fnt_win_regular);
         win_text(_cx,_y+578,win_clock(_slot.seconds),36,WIN_PURPLE);
     }
     win_box(-win.edge,-win.bottom-32,1920+2*win.edge,128,30,WIN_PURPLE);
-    var _pad=global.win_gamepad;
-    var _ps=_pad && win_pad_is_ps();
-    win_hint(24-win.edge,48-win.bottom,_pad?win_pad_hint(6):"Enter","Confirm");
-    win_hint(268-win.edge,48-win.bottom,_pad?win_pad_hint(7):"Esc","Back");
-    win_hint(466-win.edge,48-win.bottom,_pad?(_ps?"Triangle":"Y"):"Del","Delete",win_slot(win.focus).occupied);
+    win_hint(24-win.edge,48-win.bottom,"Confirm");
+    win_hint(268-win.edge,48-win.bottom,"Back");
+    win_hint(466-win.edge,48-win.bottom,"Delete",win_slot(win.focus).occupied);
     win_pattern_box(24-win.edge,960+win.bottom,456,96,48,2);
     win_text(252-win.edge,1008+win.bottom,"File Select",52,WIN_DARK);
 }
@@ -265,14 +307,49 @@ function win_over_draw() {
     win_text(960,998,"Your work is not finished.",52,WIN_YELLOW,fa_center,fa_middle,fnt_presence_sans_43);
 }
 
+function win_credit_text(_x,_y,_str,_size,_colour,_align,_font) {
+    var _cy=_y-win.credit_y;
+    var _fade=clamp(min(_cy-338,798-_cy)/48,0,1);
+    if (_fade<=0) return;
+    var _a=draw_get_alpha();
+    draw_set_alpha(_a*_fade);
+    win_text(_x,_cy,_str,_size,_colour,_align,fa_middle,_font);
+    draw_set_alpha(_a);
+}
+
 function win_credits_draw() {
     win_pattern(-win.edge,-win.bottom,1920+2*win.edge,1080+2*win.bottom,4);
-    win_art(spr_win_wordmark,660,90,600,250);
-    var _roles=["Game design","UI & UX design","Programming"];
-    var _names=["Fudj","Andy","Callum Lory"];
-    for (var _i=0;_i<3;++_i) {
-        win_text(960,408+144*_i,_roles[_i],32,WIN_LIGHT);
-        win_text(960,468+144*_i,_names[_i],54,c_white);
+    // Keep the illustrated divider to the right of the longest credit.
+    // On tall displays extend only the empty top and bottom margins.
+    var _right=1920+win.edge;
+    var _scale=min(1+win.bottom/540,(_right-1216)/570);
+    var _x0=_right-1920*_scale,_y0=540-540*_scale;
+    win_art(spr_win_credits,_x0,_y0,1920*_scale,1080*_scale);
+    var _margin=_y0+win.bottom;
+    if (_margin>0.01) {
+        draw_sprite_part_ext(spr_win_credits,0,0,0,1920,1,_x0,-win.bottom,_scale,_margin,c_white,draw_get_alpha());
+        draw_sprite_part_ext(spr_win_credits,0,0,1079,1920,1,_x0,1080-_y0,_scale,_margin,c_white,draw_get_alpha());
+    }
+    win_art(spr_win_wordmark,396,54+max(0,-win.bottom-36),600,250);
+    var _left=-win.edge;
+    win_pattern_box(_left-72,-win.bottom,144,1080+2*win.bottom,72,1);
+    win_pill(_left+24,48-win.bottom,24,984+2*win.bottom,WIN_LIGHT);
+    win_pill(_left+24,48-win.bottom+(588+2*win.bottom)*win.credit_y/454,24,396,WIN_PURPLE);
+
+    var _roles=["Project lead, game design,\nmarketing, writing, voices",
+        "Lead artist, animator, graphic\ndesign, UI/UX design","Programming","Composer"];
+    var _names=["Brad Waters (Fudj)","Andy Angel","Callum Lory","William Jacobs"];
+    for (var _i=0;_i<4;++_i) {
+        var _x=444+504*(_i mod 2),_y=460+156*(_i div 2);
+        win_credit_text(_x,_y,_roles[_i],25,WIN_LIGHT,fa_center,fnt_win_regular);
+        win_credit_text(_x,_y+72,_names[_i],36,c_white,fa_center,fnt_win_bold);
+    }
+    var _labels=["Additional Voices","Additional Voices","Brush packs","Input prompts (CC0)","Special Thanks"];
+    var _people=["Kieran Holloway","TBC (female enemies)","Devin Elle Kurtz","Kenney","'The Tower' Discord & Friends"];
+    for (var _i=0;_i<5;++_i) {
+        var _y=890+66*_i;
+        win_credit_text(660,_y,_labels[_i],27,WIN_LIGHT,fa_right,fnt_win_regular);
+        win_credit_text(708,_y,_people[_i],29,c_white,fa_left,fnt_win_bold);
     }
     win_button(win.boxes[0],"Back",1);
 }
@@ -300,7 +377,7 @@ function win_modal_draw() {
         case "restart": _label="Start this level over\nfrom the beginning?\n(all current progress will be lost)";break;
         case "open": _label="Start with this file?\nWinbo "+chr(35)+string(win.focus+1);_no="No, go back";break;
         case "delete": _label="Are you sure you want to\ndelete this file?\nWinbo "+chr(35)+string(win.focus+1);_no="No, go back";break;
-        case "apply": _label="Apply all changes\nand exit?";_no="No, cancel";break;
+        case "apply": _label="Apply all changes\nand exit?";_no="Discard changes";break;
         case "binding": _label="Waiting for input:\n"+win.rows[win.focus].label;break;
     }
     var _a=draw_get_alpha();
@@ -320,12 +397,17 @@ function win_modal_draw() {
     draw_set_font(fnt_win_bold);
     for (var _i=0; _i<array_length(_lines);++_i) {
         var _size=min(55,632*96/max(1,string_width(_lines[_i])));
-        win_text(960,_y+_head/2+(_capture?-12:12)+(_i-(array_length(_lines)-1)/2)*62,_lines[_i],_size,c_white);
+        var _file=win.modal=="open" || win.modal=="delete";
+        var _ink=_file && _i==array_length(_lines)-1?WIN_LIGHT:c_white;
+        win_text(960,_y+_head/2+(_capture?-12:12)+(_i-(array_length(_lines)-1)/2)*62,_lines[_i],_size,_ink);
     }
-    if (_capture) win_text(960,_y+196,(win.pad?win_pad_hint(7):"Esc")+"   Cancel",26,WIN_LIGHT);
+    if (_capture) {
+        win_prompt_cell(global.win_gamepad?win_pad_hint(7):33,900,_y+196,50,WIN_LIGHT,_a*_t);
+        win_text(984,_y+196,"Cancel",26,WIN_LIGHT);
+    }
     else {
-        win_button(win_modal_button(0),"Yes",win.choice==0);
-        win_button(win_modal_button(1),_no,win.choice==1);
+        win_button(win_modal_button(0),"Yes",win.choice==0,false,false,WIN_PURPLE);
+        win_button(win_modal_button(1),_no,win.choice==1,false,false,WIN_PURPLE);
     }
     draw_set_alpha(_a);
 }
@@ -336,6 +418,8 @@ function win_pointer_draw() {
         if (win.modal=="binding") return;
         var _b=win.modal==""?win.boxes[win.focus]:win_modal_button(win.choice);
         _x=_b.xx+_b.ww-40-61; _y=_b.yy+_b.hh-32;
+        if (win.modal=="" && win.page=="settings" && win.focus<array_length(win.rows))
+            _x=_b.xx+_b.ww-32;
     }
     var _scale=61/sprite_get_width(spr_win_cursor);
     draw_sprite_ext(spr_win_cursor,0,_x+61,_y,-_scale,_scale,0,c_white,draw_get_alpha());

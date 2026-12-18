@@ -10,7 +10,7 @@ function win_new_slot(_index) {
         });
     }
     return {
-        version: 1, slot: _index, generation: 0, occupied: false, damaged: false,
+        version: 2, slot: _index, generation: 0, occupied: false, damaged: false,
         seconds: 0, date: "", spares: PLAYER_LIVES_DEFAULT - 1, cash: 0,
         talismans: 0, found: array_create(o_director.talisman_count, false),
         destination: "opening_cutscene", presence_exit: "level_0", levels: _levels
@@ -33,14 +33,22 @@ function win_slot(_index) {
     return o_director.win_slots[_index];
 }
 
-/// Each level contributes its best finished run once. Replays improve that
-/// contribution without counting a previous attempt or spendable currency.
-function win_slot_score(_slot) {
-    var _total = 0;
-    for (var _i = 0; _i < array_length(_slot.levels); ++_i) {
-        _total += max(0, _slot.levels[_i].record);
+function win_slot_complete(_slot) {
+    // The demo's second level loops back through Presence on completion.
+    for (var _i=0; _i<array_length(_slot.levels); ++_i) {
+        var _level=_slot.levels[_i];
+        if (_level.key=="level_1") return _level.completed;
     }
-    return clamp(_total, 0, 999999);
+    return false;
+}
+
+function win_level_label(_key) {
+    switch (_key) {
+        case "opening_cutscene": return "Intro";
+        case "level_0": return "Deforest Station";
+        case "level_1": return "Base in the Basin";
+    }
+    return level_select_get_data(_key).name;
 }
 
 function win_file_path(_index, _bank) {
@@ -209,10 +217,9 @@ function win_bonus_cleared(_target) {
 function win_level_info() {
     var _owner = win_owning_room();
     var _data = level_select_get_data(_owner);
-    var _label = is_undefined(_data) ? "" : _data.name;
+    var _label = is_undefined(_data) ? "" : win_level_label(_data.id);
     var _icons = [];
     if (_owner == r_game_level_1) {
-        _label = "Deforest Station";
         _icons = [0, 1];
     }
     var _record = -1;

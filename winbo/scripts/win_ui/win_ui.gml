@@ -7,6 +7,8 @@ function win_ui_init() {
         host: -1, page: "", modal: "", focus: 0, prior: 0, choice: 1,
         tab: 0, rows: [], pad: false, drag: -1,
         mx: -100, my: -100, pointer: false, debug_pointer: false, hit: -1, boxes: [],
+        apply_alpha: 0, apply_from: 0, tab_hover: array_create(4,0),
+        credit_y: 0, credit_target: 0, credit_grab: -1,
         zoom: 1, ox: 0, oy: 0, edge: 0, bottom: 0,
         t: 0, enter: 0, pop: 0, closing: "", leave: 0,
         notice: "", notice_time: 0, hover: array_create(32,0),
@@ -31,7 +33,15 @@ function win_page(_page, _focus = 0) {
     win.modal = "";
     win.hover = array_create(32,0);
     win.hover[_focus] = 1;
+    if (_page == "credits") {
+        win.credit_y=0;
+        win.credit_target=0;
+        win.credit_grab=-1;
+    }
     if (_page == "settings") {
+        win.apply_alpha=0;
+        win.apply_from=0;
+        win.tab_hover=array_create(4,0);
         win_options_open();
         win.tab = 0;
         win.pad = global.win_gamepad;
@@ -125,8 +135,7 @@ function win_activate() {
         case "files":
             var _slot = win_slot(_i);
             if (_slot.damaged) win_toast("Damaged file. Delete to start again.");
-            else if (_slot.occupied) win_prompt("open");
-            else if (!win_slot_start(_i)) win_toast("Cannot create file");
+            else win_prompt("open");
             break;
         case "pause":
             switch (_i) {
@@ -211,7 +220,7 @@ function win_layout() {
             for (var _i=0; _i<(IS_MOBILE?4:5); ++_i) win.boxes[_i]=win_rect(1320+win.edge+672*win_pause_offset(),360+144*_i+min(0,win.bottom)*(_i/4),529,96);
             break;
         case "over": win.boxes=[win_rect(383,492,529,96),win_rect(1008,492,529,96)]; break;
-        case "credits": win.boxes=[win_rect(768,887,384,72)]; break;
+        case "credits": win.boxes=[win_rect(432,840,529,96)]; break;
         case "settings": win_settings_layout(); break;
         case "dev":
             for (var _i=0; _i<array_length(win.dev_ids)+2; ++_i)
@@ -245,6 +254,27 @@ function win_pad_press(_key) {
     return global.gamepad_device_ui_control >= 0 && gamepad_button_check_pressed(global.gamepad_device_ui_control,_key);
 }
 
+function win_credits_input(_click,_dt) {
+    var _device=global.gamepad_device_ui_control;
+    var _stick=_device<0?0:gamepad_axis_value(_device,gp_axisrv);
+    var _dir=win_action_held("down")-win_action_held("up");
+    if (abs(_stick)>0.22) _dir=_stick;
+    var _delta=(mouse_wheel_down()-mouse_wheel_up())*88+_dir*510*_dt;
+    if (keyboard_check_pressed(vk_pagedown)) _delta=454;
+    if (keyboard_check_pressed(vk_pageup)) _delta=-454;
+    var _track=588+2*win.bottom;
+    var _mouse=win.my-48+win.bottom;
+    if (_click && win.mx+win.edge<72) {
+        var _offset=_mouse-_track*win.credit_y/454;
+        win.credit_grab=(_offset>=0 && _offset<=396)?_offset:198;
+    }
+    if (!mouse_check_button(mb_left)) win.credit_grab=-1;
+    if (win.credit_grab>=0) win.credit_target=(_mouse-win.credit_grab)*454/_track;
+    else win.credit_target+=_delta;
+    win.credit_target=clamp(win.credit_target,0,454);
+    win.credit_y=lerp(win.credit_y,win.credit_target,global.win_motion?1-exp(-18*_dt):1);
+}
+
 function win_dispatch(_moving,_dt) {
     var _click = mouse_check_button_pressed(mb_left);
     if (win.modal == "binding") {
@@ -262,7 +292,7 @@ function win_dispatch(_moving,_dt) {
     var _back = win_action_pressed("back") || mouse_check_button_pressed(mb_right);
     var _hold = win_action_held("right") - win_action_held("left");
     if (_hold==0 || _dx!=0) win.held=0;
-    if (_hold!=0 && win.page=="settings" && win.modal=="" && win.rows[win.focus].kind=="slider") {
+    if (_hold!=0 && win.page=="settings" && win.modal=="" && win.focus<array_length(win.rows) && win.rows[win.focus].kind=="slider") {
         win.held += _dt;
         if (win.held>0.3) { _dx=sign(_hold); win.held-=0.055; }
     }
@@ -272,7 +302,10 @@ function win_dispatch(_moving,_dt) {
         var _old = win.modal=="" ? win.focus : win.choice;
         if (_old!=win.hit && (_moving || _click)) {
             if (win.modal!="") win.choice=win.hit;
-            else win.focus=win.hit;
+            else {
+                if (win.page=="settings" && win.hit==array_length(win.rows)) win.apply_from=win.focus;
+                win.focus=win.hit;
+            }
             win_ui_sound("move");
         }
     }
@@ -284,6 +317,11 @@ function win_dispatch(_moving,_dt) {
             return;
         }
         if (win.page=="settings" && win_settings_input(_click)) return;
+        if (win.page=="credits") {
+            win_credits_input(_click, _dt);
+            if (_accept || (_click && win.hit==0)) win_back();
+            return;
+        }
         if (win.page=="files") {
             if (keyboard_check_pressed(vk_delete) || win_pad_press(gp_face4) || (_click && win_inside(win_rect(466-win.edge,12-win.bottom,216,72)))) {
                 if (win_slot(win.focus).occupied) win_prompt("delete");
@@ -345,6 +383,7 @@ function win_ui_step() {
     var _page=win.page;
     if (!win.debug_pointer && (win.modal=="" || win.pop>0.25) && win.enter>0.12 && (_state!=GameState.gameover || o_master.gameover_countdown<=0)) win_dispatch(_moving,_dt);
     if (_page!=win.page) { win_measure(); win_layout(); }
+    if (win.page=="settings") win_settings_feedback(_dt);
     for (var _i=0; _i<array_length(win.boxes); ++_i)
-        win.hover[_i]=lerp(win.hover[_i],_i==win.focus,1-exp(-28*_dt));
+        win.hover[_i]=lerp(win.hover[_i],_i==win.focus,global.win_motion?1-exp(-28*_dt):1);
 }

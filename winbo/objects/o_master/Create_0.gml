@@ -3,7 +3,7 @@ global.win_review_mode = "";
 for (var _arg=1; _arg<=parameter_count(); ++_arg) {
     if (BUILD_TYPE_DEV && string_pos("-winreview=",parameter_string(_arg))==1) {
         global.win_review_mode = string_delete(parameter_string(_arg),1,11);
-        global.win_review = array_contains(["flow","play","new","sizes","cold","film","title","route","display","respawn"],global.win_review_mode);
+        global.win_review = array_contains(["feedback","flow","play","new","sizes","cold","film","title","route","display","respawn"],global.win_review_mode);
     }
 }
 global.win_native_review = os_type == os_macosx && global.win_review

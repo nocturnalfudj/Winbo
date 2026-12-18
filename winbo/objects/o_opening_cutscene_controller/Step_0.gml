@@ -110,7 +110,6 @@ switch(phase) {
 		&& player_entry_motion_complete) {
 			phase = OpeningCutscenePhase.interactive;
 			prompt_elapsed = 0;
-			opening_cutscene_prompt_update();
 			if(instance_number(o_player) > 0) {
 				var _player = instance_find(o_player,0);
 				_player.x = camera_fixed_x + player_handoff_x;
@@ -149,7 +148,6 @@ switch(phase) {
 
 	case OpeningCutscenePhase.interactive:
 		prompt_elapsed += _dt;
-		opening_cutscene_prompt_update();
 		player_entry_idle_elapsed += _dt;
 		soldier_frame += soldier_fps * _dt;
 		if(soldier_frame >= beg_frame_last + 1) soldier_frame = beg_frame_first;

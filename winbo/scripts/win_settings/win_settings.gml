@@ -20,6 +20,7 @@ function win_tab(_tab) {
     var _next=(_tab+4) mod 4;
     if (_next==win.tab) return;
     win.tab=_next;
+    win.apply_from=0;
     win.focus=0;
     win.drag=-1;
     win.held=0;
@@ -29,6 +30,29 @@ function win_tab(_tab) {
     win_settings_reset();
     win_layout();
     win_ui_sound("move");
+}
+
+function win_apply_box() {
+    return win_rect(696,960+min(0,win.bottom),529,96);
+}
+
+function win_tab_hit(_i,_top) {
+    var _x=360+312*_i;
+    return win_inside(win_rect(_x,_top+24,264,144))
+        || win_inside(win_rect(_x-29+(_i==1?5:0),_top,83,83));
+}
+
+// Reserve the footer on all tabs. Keep focus on a real row when the draft
+// becomes clean, even if Defaults or a binding edit removed the last change.
+function win_settings_feedback(_dt) {
+    var _dirty=win_settings_footer();
+    var _k=global.win_motion?1-exp(-26*_dt):1;
+    win.apply_alpha=lerp(win.apply_alpha,_dirty?1:0,_k);
+    if (!_dirty) win.hover[array_length(win.rows)]=lerp(win.hover[array_length(win.rows)],0,_k);
+    for (var _i=0; _i<4; ++_i) {
+        var _over=win.pointer && win.modal=="" && win.drag<0 && win_tab_hit(_i,max(0,-win.bottom));
+        win.tab_hover[_i]=lerp(win.tab_hover[_i],_over?1:0,_k);
+    }
 }
 
 function win_settings_layout() {
@@ -50,20 +74,37 @@ function win_settings_layout() {
         win.boxes=[
             win_rect(120,_top+408,384,96),win_rect(120,_top+528,384,96),
             win_rect(552,_top+408,384,96),win_rect(552,_top+528,384,96),
-            win_rect(120,_top+672,816,96),win_rect(120,_top+792,816,96),
+            win_rect(120,_top*0.5+672,816,96),win_rect(120,_top*0.4+792,816,96),
             win_rect(984,_top+288,816,96),win_rect(984,_top+408,816,96),
-            win_rect(984,_top+528,816,96),win_rect(984,_top+792,816,96)
+            win_rect(984,_top+528,816,96),win_rect(984,_top*0.4+792,816,96)
         ];
     } else {
         for (var _i=0; _i<array_length(win.rows); ++_i) {
-            win.boxes[_i]=win_rect(120,_top+216+120*_i,1680,96);
+            win.boxes[_i]=win_rect(120,_top+216+(120-0.4*_top)*_i,1680,96);
             var _value=win.rows[_i].fraction;
             win.switches[_i]=global.win_motion?lerp(win.switches[_i],_value,1-exp(-28*_dt)):_value;
         }
     }
+    win_settings_footer();
+}
+
+function win_settings_footer() {
+    var _n=array_length(win.rows);
+    var _dirty=win_options_dirty();
+    if (_dirty) win.boxes[_n]=win_apply_box();
+    else {
+        if (win.focus==_n) win.focus=win.apply_from;
+        if (array_length(win.boxes)>_n) array_pop(win.boxes);
+    }
+    return _dirty;
 }
 
 function win_setting_action(_delta) {
+    if (win.focus==array_length(win.rows)) {
+        if (win_options_apply()) win.focus=win.apply_from;
+        else win_toast("Settings could not be saved");
+        return;
+    }
     if (win.tab!=3) {
         win_options_change(win.tab,win.focus,_delta);
     } else if (win.rows[win.focus].kind=="device") {
@@ -79,6 +120,17 @@ function win_setting_action(_delta) {
 }
 
 function win_settings_move(_dx,_dy) {
+    var _count=array_length(win.rows);
+    if (win.focus==_count) {
+        if (_dy!=0) win.focus=_dy<0?(win.apply_from==0?_count-1:win.apply_from):0;
+        return;
+    }
+    var _bottom=win.tab==3?(win.focus==5 || win.focus==9):win.focus==_count-1;
+    if (win_options_dirty() && ((_dy>0 && _bottom) || (_dy<0 && win.focus==0))) {
+        win.apply_from=win.focus;
+        win.focus=_count;
+        return;
+    }
     if (win.tab==3) {
         if (_dy==0 && win.rows[win.focus].kind=="device") {
             win_setting_action(_dx);
@@ -96,29 +148,29 @@ function win_settings_move(_dx,_dy) {
     }
 }
 
-function win_settings_defaults_hint() {
-    return global.win_gamepad?(win_pad_is_ps()?"Triangle":"Y"):"Backspace";
-}
-
 function win_settings_input(_click) {
     if (keyboard_check_pressed(vk_tab) || win_pad_press(gp_shoulderr) || keyboard_check_pressed(vk_pagedown)) {
         win_tab(win.tab+(keyboard_check(vk_shift)?-1:1)); return true;
     }
     if (win_pad_press(gp_shoulderl) || keyboard_check_pressed(vk_pageup)) {win_tab(win.tab-1);return true;}
     var _top=max(0,-win.bottom),_left=24+max(0,-win.edge);
-    if (_click && win_inside(win_rect(_left,_top+24,win_hint_width(global.win_gamepad?win_pad_hint(7):"Esc","Back"),48))) {
+    if (_click && win_inside(win_rect(_left,_top+24,win_hint_width("Back"),48))) {
         win_back();return true;
     }
     if (keyboard_check_pressed(vk_backspace) || win_pad_press(gp_face4)
-        || (_click && win_inside(win_rect(_left,_top+96,win_hint_width(win_settings_defaults_hint(),"Defaults"),48)))) {
+        || (_click && win_inside(win_rect(_left,_top+96,win_hint_width("Defaults"),48)))) {
         win_options_defaults(win.tab,win.pad);
         win_ui_sound("confirm");
         return true;
     }
     if (_click) {
-        for (var _i=0; _i<4; ++_i) if (win_inside(win_rect(360+312*_i,_top+24,264,144))
-            || win_inside(win_rect(331+312*_i,_top,83,83))) {
+        for (var _i=0; _i<4; ++_i) if (win_tab_hit(_i,_top)) {
             win_tab(_i); return true;
+        }
+        if (win.hit==array_length(win.rows)) {
+            win_setting_action(1);
+            win_ui_sound("confirm");
+            return true;
         }
         if (win.hit>=0) {
             var _kind=win.rows[win.hit].kind;
@@ -144,44 +196,24 @@ function win_settings_input(_click) {
     return false;
 }
 
-function win_keycap(_cx,_cy,_label,_pad,_sprite) {
-    if (_sprite!=noone) {
-        var _size=(_sprite==Keyboard_Black_Space)?80:64;
-        win_art(_sprite,_cx-_size/2,_cy-_size/2,_size,_size);
+function win_keycap(_cx,_cy,_row,_index) {
+    var _cell=win_binding_cell(_index,win.pad,false);
+    if (_cell>=0) {
+        win_prompt_cell(_cell,_cx,_cy,80,WIN_DARK,draw_get_alpha());
         return;
     }
-    if (_pad) {
-        var _col=noone;
-        switch (_label) {
-            case "A": _col=$00b77d;break;
-            case "B": _col=$294eef;break;
-            case "X": _col=$e39931;break;
-            case "Y": _col=$1eaef7;break;
-            case "Start":
-                win_pill(_cx-30,_cy-20,60,40,WIN_DARK);
-                for (var _i=-1; _i<=1; ++_i) win_pill(_cx-13,_cy+_i*8-2,26,4,c_white);
-                return;
-            case "View":
-                win_pill(_cx-30,_cy-20,60,40,WIN_DARK);
-                win_box(_cx-14,_cy-11,21,16,2,c_white);
-                win_box(_cx-8,_cy-6,24,18,2,WIN_DARK);
-                win_box(_cx-5,_cy-4,19,14,2,c_white);
-                win_box(_cx-2,_cy-1,13,8,1,WIN_DARK);
-                return;
-        }
-        if (_col!=noone) {
-            win_pill(_cx-24,_cy-24,48,48,_col);
-            win_text(_cx,_cy,_label,32,c_white);
-            return;
-        }
+    if (_row.glyph!=noone) {
+        win_art(_row.glyph,_cx-32,_cy-32,64,64);
+        return;
     }
+    var _label=_row.value;
     // Some modifier keys and controller labels have no project sprite.
     // Constrain the glyph to its own 120px column, including longer names.
     draw_set_font(fnt_win_bold);
     var _width=max(1,string_width(_label));
     var _size=min(24,96*96/_width);
     var _w=max(52,_width*_size/96+24);
-    win_box(_cx-_w/2,_cy-20,_w,40,_pad?20:8,WIN_DARK);
+    win_box(_cx-_w/2,_cy-20,_w,40,win.pad?20:8,WIN_DARK);
     win_text(_cx,_cy,_label,_size,c_white);
 }
 
@@ -253,7 +285,7 @@ function win_settings_row_draw(_i,_row) {
         case "binding":
             if (win.modal!="binding" || global.win_capture!=_i) {
                 draw_set_alpha(_alpha*(1-power(1-win.switches[9],3)));
-                win_keycap(_x+_w-72,_cy,_row.value,win.pad,_row.glyph);
+                win_keycap(_x+_w-72,_cy,_row,_i);
                 draw_set_alpha(_alpha);
             }
             break;
@@ -274,6 +306,10 @@ function win_settings_header(_top) {
     for (var _i=0; _i<4; ++_i) {
         var _x=360+312*_i;
         var _active=_i==win.tab;
+        var _alpha=draw_get_alpha();
+        draw_set_alpha(_alpha*win.tab_hover[_i]);
+        win_box(_x-6,_top+18,276,156,36,c_white);
+        draw_set_alpha(_alpha);
         if (_active) {
             win_box(_x,_top+24,264,144,30,WIN_MUTED);
             draw_triangle(_x+114,_top+166,_x+150,_top+166,_x+132,_top+192,false);
@@ -283,13 +319,19 @@ function win_settings_header(_top) {
         }
         win_text(_x+132,_top+96,_tabs[_i],40,_active?c_white:WIN_MUTED);
         var _ix=_x-29+(_i==1?5:0);
+        draw_set_alpha(_alpha*win.tab_hover[_i]);
+        win_pill(_ix-2,_top-2,87,87,c_white);
+        draw_set_alpha(_alpha);
         win_pill(_ix+4,_top+4,75,75,WIN_PURPLE);
         win_art(_icons[_i],_ix,_top,83,83);
     }
     var _pad=global.win_gamepad;
-    win_hint(_edge+24,_top+48,_pad?win_pad_hint(7):"Esc","Back");
-    win_hint(_edge+24,_top+120,win_settings_defaults_hint(),"Defaults");
-    win_text(1872-_edge,_top+84,_pad?(win_pad_is_ps()?"L1 / R1":"LB / RB"):"Tab",28,$a5888c,fa_right);
+    win_hint(_edge+24,_top+48,"Back");
+    win_hint(_edge+24,_top+120,"Defaults");
+    if (_pad) {
+        win_prompt_cell(win_pad_cell(gp_shoulderl),1752-_edge,_top+84,74,c_white,draw_get_alpha());
+        win_prompt_cell(win_pad_cell(gp_shoulderr),1836-_edge,_top+84,74,c_white,draw_get_alpha());
+    } else win_prompt_cell(36,1824-_edge,_top+84,76,c_white,draw_get_alpha());
 }
 
 function win_settings_draw() {
@@ -312,4 +354,9 @@ function win_settings_draw() {
     for (var _i=0; _i<array_length(_rows); ++_i) win_settings_row_draw(_i,_rows[_i]);
     draw_set_alpha(_alpha);
     win_settings_header(_top);
+    if (win.apply_alpha>0.005) {
+        draw_set_alpha(_alpha*win.apply_alpha);
+        win_button(win_apply_box(),"Apply",win.hover[array_length(_rows)],false,false,WIN_PURPLE);
+        draw_set_alpha(_alpha);
+    }
 }

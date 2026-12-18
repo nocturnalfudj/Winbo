@@ -6,205 +6,29 @@ var _scale_y = _scale_x;
 if(phase == OpeningCutscenePhase.interactive && o_input.tutorial_prompts) {
 	var _jump_y = _gui_height * 0.15;
 	var _move_y = _gui_height * 0.21;
-	var _shadow_x = 3 * _scale_x;
-	var _shadow_y = 3 * _scale_y;
 	draw_set_font(fnt_bahnschrift_32);
-	draw_set_valign(fa_middle);
-
-	if(prompt_use_sprites) {
-		var _jump_prefix = "Press";
-		var _jump_suffix = "to Jump";
-		var _jump_icon_scale = 0.5;
-		var _jump_gap = 12 * _scale_x;
-		var _jump_prefix_width = string_width(_jump_prefix) * _scale_x;
-		var _jump_suffix_width = string_width(_jump_suffix) * _scale_x;
-		var _jump_icon_width = sprite_get_width(prompt_jump_sprite)
-			* _jump_icon_scale * _scale_x;
-		var _jump_width = _jump_prefix_width + _jump_icon_width
-			+ _jump_suffix_width + _jump_gap * 2;
-		var _jump_prefix_x = (_gui_width - _jump_width) * 0.5;
-		var _jump_icon_x = _jump_prefix_x + _jump_prefix_width
-			+ _jump_gap + _jump_icon_width * 0.5;
-		var _jump_suffix_x = _jump_icon_x + _jump_icon_width * 0.5 + _jump_gap;
-
-		draw_set_halign(fa_left);
-		draw_set_colour(c_black);
-		draw_text_transformed(
-			_jump_prefix_x + _shadow_x,
-			_jump_y + _shadow_y,
-			_jump_prefix,
-			_scale_x,
-			_scale_y,
-			0
-		);
-		draw_text_transformed(
-			_jump_suffix_x + _shadow_x,
-			_jump_y + _shadow_y,
-			_jump_suffix,
-			_scale_x,
-			_scale_y,
-			0
-		);
-		draw_set_colour(c_white);
-		draw_text_transformed(
-			_jump_prefix_x,
-			_jump_y,
-			_jump_prefix,
-			_scale_x,
-			_scale_y,
-			0
-		);
-		draw_text_transformed(
-			_jump_suffix_x,
-			_jump_y,
-			_jump_suffix,
-			_scale_x,
-			_scale_y,
-			0
-		);
-		draw_sprite_ext(
-			prompt_jump_sprite,
-			0,
-			_jump_icon_x,
-			_jump_y,
-			_jump_icon_scale * _scale_x,
-			_jump_icon_scale * _scale_y,
-			0,
-			c_white,
-			1
-		);
-
-		if(prompt_elapsed >= prompt_move_delay) {
-			var _move_text_scale_x = _scale_x * 0.75;
-			var _move_text_scale_y = _scale_y * 0.75;
-			var _move_icon_scale = 0.42;
-			var _move_gap = 10 * _scale_x;
-			var _move_slash = "/";
-			var _move_suffix = "to move Left/Right";
-			var _left_icon_width = sprite_get_width(prompt_left_sprite)
-				* _move_icon_scale * _scale_x;
-			var _right_icon_width = sprite_get_width(prompt_right_sprite)
-				* _move_icon_scale * _scale_x;
-			var _move_slash_width = string_width(_move_slash) * _move_text_scale_x;
-			var _move_suffix_width = string_width(_move_suffix) * _move_text_scale_x;
-			var _move_width = _left_icon_width + _right_icon_width
-				+ _move_slash_width + _move_suffix_width + _move_gap * 4;
-			var _move_cursor = (_gui_width - _move_width) * 0.5;
-			var _left_icon_x = _move_cursor + _left_icon_width * 0.5;
-			var _slash_x = _move_cursor + _left_icon_width + _move_gap;
-			var _right_icon_x = _slash_x + _move_slash_width
-				+ _move_gap + _right_icon_width * 0.5;
-			var _move_suffix_x = _right_icon_x + _right_icon_width * 0.5
-				+ _move_gap * 2;
-
-			draw_set_colour(c_black);
-			draw_text_transformed(
-				_slash_x + _shadow_x,
-				_move_y + _shadow_y,
-				_move_slash,
-				_move_text_scale_x,
-				_move_text_scale_y,
-				0
-			);
-			draw_text_transformed(
-				_move_suffix_x + _shadow_x,
-				_move_y + _shadow_y,
-				_move_suffix,
-				_move_text_scale_x,
-				_move_text_scale_y,
-				0
-			);
-			draw_set_colour(c_white);
-			draw_text_transformed(
-				_slash_x,
-				_move_y,
-				_move_slash,
-				_move_text_scale_x,
-				_move_text_scale_y,
-				0
-			);
-			draw_text_transformed(
-				_move_suffix_x,
-				_move_y,
-				_move_suffix,
-				_move_text_scale_x,
-				_move_text_scale_y,
-				0
-			);
-			draw_sprite_ext(
-				prompt_left_sprite,
-				0,
-				_left_icon_x,
-				_move_y,
-				_move_icon_scale * _scale_x,
-				_move_icon_scale * _scale_y,
-				0,
-				c_white,
-				1
-			);
-			draw_sprite_ext(
-				prompt_right_sprite,
-				0,
-				_right_icon_x,
-				_move_y,
-				_move_icon_scale * _scale_x,
-				_move_icon_scale * _scale_y,
-				0,
-				c_white,
-				1
-			);
-		}
-	}
-	else {
-		var _jump_text = "Press " + prompt_jump_label + " to Jump";
-		draw_set_halign(fa_center);
-		draw_set_colour(c_black);
-		draw_text_transformed(
-			_gui_width * 0.5 + _shadow_x,
-			_jump_y + _shadow_y,
-			_jump_text,
-			_scale_x,
-			_scale_y,
-			0
-		);
-		draw_set_colour(c_white);
-		draw_text_transformed(
-			_gui_width * 0.5,
-			_jump_y,
-			_jump_text,
-			_scale_x,
-			_scale_y,
-			0
-		);
-
-		if(prompt_elapsed >= prompt_move_delay) {
-			var _move_text = prompt_left_label + "/" + prompt_right_label
-				+ " to move Left/Right";
-			var _move_scale_x = _scale_x * 0.75;
-			var _move_scale_y = _scale_y * 0.75;
-			draw_set_colour(c_black);
-			draw_text_transformed(
-				_gui_width * 0.5 + 2 * _scale_x,
-				_move_y + 2 * _scale_y,
-				_move_text,
-				_move_scale_x,
-				_move_scale_y,
-				0
-			);
-			draw_set_colour(c_white);
-			draw_text_transformed(
-				_gui_width * 0.5,
-				_move_y,
-				_move_text,
-				_move_scale_x,
-				_move_scale_y,
-				0
-			);
-		}
-	}
-
-	draw_set_colour(c_white);
 	draw_set_halign(fa_left);
+	draw_set_valign(fa_middle);
+	var _centre=_gui_width*0.5;
+	var _icon=_centre+(string_width("Press")-string_width("to Jump"))*0.5*_scale_x;
+	var _move_x=_centre-(140+string_width("to move Left/Right")*0.75)*0.5*_scale_x;
+	var _move=prompt_elapsed>=prompt_move_delay;
+	for (var _i=1; _i>=0; --_i) {
+		var _offset=3*_scale_x*_i;
+		draw_set_colour(_i==1?c_black:c_white);
+		draw_text_transformed(_icon-(42+string_width("Press"))*_scale_x+_offset,
+			_jump_y+_offset,"Press",_scale_x,_scale_y,0);
+		draw_text_transformed(_icon+42*_scale_x+_offset,_jump_y+_offset,"to Jump",_scale_x,_scale_y,0);
+		if (_move) {
+			draw_text_transformed(_move_x+56*_scale_x+_offset,_move_y+_offset,"/",0.75*_scale_x,0.75*_scale_y,0);
+			draw_text_transformed(_move_x+140*_scale_x+_offset,_move_y+_offset,"to move Left/Right",0.75*_scale_x,0.75*_scale_y,0);
+		}
+	}
+	win_prompt_badge(5,_icon,_jump_y,60*_scale_x,1);
+	if (_move) {
+		win_prompt_badge(2,_move_x+24*_scale_x,_move_y,48*_scale_x,1);
+		win_prompt_badge(3,_move_x+98*_scale_x,_move_y,48*_scale_x,1);
+	}
 	draw_set_valign(fa_top);
 }
 

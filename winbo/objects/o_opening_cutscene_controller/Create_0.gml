@@ -50,30 +50,11 @@ player_entry_idle_elapsed = 0;
 player_bottom_previous = 0;
 prompt_elapsed = 0;
 prompt_move_delay = 1.25;
-prompt_jump_sprite = noone;
-prompt_left_sprite = noone;
-prompt_right_sprite = noone;
-prompt_jump_label = "W";
-prompt_left_label = "A";
-prompt_right_label = "D";
-prompt_use_sprites = false;
 dialogue_played = false;
 voice_snd_id = noone;
 opening_cutscene_sfx_stop = function(_sound_instance) {
 	if(_sound_instance == noone) return;
 	audio_stop_sound(_sound_instance);
-};
-opening_cutscene_prompt_update = function() {
-	// Match the menu and the Dive Spring prompts when switching devices.
-	var _pad = global.win_gamepad && global.gamepad_device_ui_control >= 0;
-	prompt_jump_label = win_binding_name(5,_pad,true);
-	prompt_left_label = win_binding_name(2,_pad,true);
-	prompt_right_label = win_binding_name(3,_pad,true);
-	prompt_jump_sprite = win_binding_glyph(5,_pad,true);
-	prompt_left_sprite = win_binding_glyph(2,_pad,true);
-	prompt_right_sprite = win_binding_glyph(3,_pad,true);
-	prompt_use_sprites = _pad && prompt_jump_sprite != noone
-		&& prompt_left_sprite != noone && prompt_right_sprite != noone;
 };
 transition_requested = false;
 title_card_enabled = false;
@@ -326,4 +307,3 @@ if(instance_number(o_player) > 0) {
 		state = PlayerState.stage_entrance;
 	}
 }
-opening_cutscene_prompt_update();

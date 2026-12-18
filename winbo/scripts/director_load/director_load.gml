@@ -33,6 +33,14 @@ function win_read_bank(_index, _bank) {
         var _payload = string_delete(_raw, 1, 40);
         if (string_copy(_raw, 1, 40) != sha1_string_utf8(_payload)) return noone;
         var _slot = json_parse(_payload);
+        // Expand only intact v1 layouts. The next verified bank write will
+        // persist the upgrade, leaving the previous generation recoverable.
+        if (is_struct(_slot) && _slot.version == 1 && is_array(_slot.found)
+            && array_length(_slot.found) == 14) {
+            array_push(_slot.found, false);
+            array_push(_slot.found, false);
+            _slot.version = 2;
+        }
         if (!win_slot_valid(_slot, _index) || _slot.generation % 2 != _bank) return noone;
         return _slot;
     } catch (_exception) {
@@ -46,7 +54,7 @@ function win_save_integer(_value, _min, _max) {
 }
 
 function win_slot_valid(_slot, _index) {
-    if (!is_struct(_slot) || _slot.version != 1 || _slot.slot != _index
+    if (!is_struct(_slot) || _slot.version != 2 || _slot.slot != _index
         || !win_save_integer(_slot.generation, 1, 2147483647)
         || !is_bool(_slot.occupied) || _slot.damaged != false
         || !is_numeric(_slot.seconds) || _slot.seconds < 0 || _slot.seconds > 10000000000

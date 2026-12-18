@@ -178,6 +178,7 @@ function win_hud_paint() {
 	win_pill(_score_x + 50, _score_y + 189, 320, 54, _gold);
 	win_pill(_score_x + 56, _score_y + 195, 308, 42, _light);
 	win_pill(_score_x + 50, _score_y + 189, 126, 54, _gold);
+	draw_rectangle(_score_x + 37, _score_y + 189, _score_x + 85, _score_y + 243, false);
 	win_text(_left + 79 + win_hud_jitter(_shake, 5), 216 + win_hud_jitter(_shake, 6),
 		"score:", 25, _ink, fa_left, fa_middle);
 	win_text(_left + 197 + win_hud_jitter(_shake, 7), 216 + win_hud_jitter(_shake, 8),

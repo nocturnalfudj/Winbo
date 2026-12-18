@@ -83,7 +83,7 @@
 
 #region Talismans
 	//Setup All Talismans
-	talisman_count = 14;
+	talisman_count = 16;
 	for(var _i=0;_i<talisman_count;_i++){
 		talisman_found[_i] = false;
 		
