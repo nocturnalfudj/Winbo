@@ -1,0 +1,6 @@
+{
+  "$schema": "gms-mcp-config-v1",
+  "build": {
+    "runtime": "YYC"
+  }
+}
